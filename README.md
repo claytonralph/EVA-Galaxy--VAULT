@@ -40,6 +40,15 @@ Application binaries, installers and the offline SDK are distributed separately 
 
 For approved application assets, verify their SHA-256 hashes before extraction into a new local folder. Windows: `START-VAULT.cmd`. Linux: `./START-VAULT.command`. macOS: supplied application wrapper or `./START-VAULT.command`. Installers are unsigned experimental distributions. Keep original files, old identities and independent backups. Use an exclusive stable local workspace, not a shared or synchronised folder.
 
+## VAULT Developer SDK
+
+The initial experimental SDK adapters are available in this repository:
+
+- [Go module](sdk/go/) (Go 1.23+, module path `github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go`).
+- [Python adapter](sdk/python/) (Python 3.11+, proposed PyPI distribution `eva-vault`, version 0.1.0rc1; registry publication pending).
+
+Both adapters invoke the existing VAULT 1.0 engine, verify the exact platform executable SHA-256, and send credentials via stdin rather than command-line arguments. Both passed local Linux AMD64 round-trip tests in PERSONAL, QUANTUM and FORTRESS using independent identities. Windows and macOS adapter runtime qualification remains outstanding. The adapter does not bundle the native executable, and it is not the full offline developer kit. Recovery and trust lifecycle operations remain available through the desktop engine rather than the initial adapter API. Experimental public-data-only restrictions remain in force.
+
 ## Build from source
 
 The tested toolchain is Go 1.27.4 (module minimum 1.27.3), with the versions locked in `go.mod` and `go.sum`. Python 3 with Tk is needed for the desktop interface. For offline builds, obtain the separately distributed approved SDK. The following commands use a POSIX shell with the Go toolchain available:
