@@ -61,3 +61,50 @@ The frozen RC4 backend passed the earlier native hosted qualification on Windows
 Public fixture credentials offer no confidentiality or genuine sender authentication. Private identities do not remove the public-data-only restriction. Password guessing, local trust rollback, receipt deletion/replay, and physical power-loss durability have documented limitations. See [Security](SECURITY.md) and the [threat model](specification/THREAT-MODEL.md). No claim of quantum immunity, secure erasure or independent professional certification is made.
 
 New VAULT source is Apache-2.0; third-party components and historical research retain their own licences. See [LICENSE](LICENSE) and [DEPENDENCIES.md](DEPENDENCIES.md). Owner approval of the exact public content, artwork rights, dependency clearance and other applicable release gates remains required.
+
+## EVA-GALAXY research ecosystem
+
+EVA-GALAXY VAULT is part of the experimental cryptographic research programme of Dr. Ralph Clayton, VTM Labs. VAULT investigates encrypted storage and authenticated archive exchange, while the related Flying Key (FK-1) project investigates continuously renewed hybrid secure communications.
+
+[Visit VTM Labs](https://vtmlabs.top/) · [Flying Key (FK-1)](https://github.com/claytonralph/Eva-Galaxy) · [VAULT releases](https://github.com/claytonralph/EVA-Galaxy--VAULT/releases)
+
+### Scientific publications
+
+| Publication | Access | Licence identified by the author |
+| --- | --- | --- |
+| EVA-GALAXY: Flying Key (FK-1), Technical White Paper v1.0, 4 December 2026 | [Zenodo](https://zenodo.org/records/24844622) · [PDF](https://github.com/claytonralph/Eva-Galaxy/blob/main/publications/EVA-GALAXY-White-Paper-v1.0.pdf) | Apache 2.0 |
+| EVA-GALAXY consolidated scientific research | [Zenodo](https://zenodo.org/records/24853925) | CC BY 4.0 |
+
+[Publication details](https://github.com/claytonralph/Eva-Galaxy/blob/main/publications/README.md) · [Publication rights](https://github.com/claytonralph/Eva-Galaxy/blob/main/publications/RIGHTS.md) · [Research bibliography](https://github.com/claytonralph/Eva-Galaxy/blob/main/docs/REFERENCES.md)
+
+These papers concern FK-1 and provide related scientific context, not a security proof or production certification for VAULT. For VAULT-specific evidence, see the [specification](specification/), [research](research/) and [qualification summary](release/QUALIFICATION.md).
+
+### Related developer resources
+
+- [FK-1 developer SDK](https://github.com/claytonralph/Eva-Galaxy-FK01)
+- [Python SDK on PyPI](https://pypi.org/project/eva-fk1/)
+- [Go FK-1 core library](https://pkg.go.dev/github.com/claytonralph/Eva-Galaxy-FK01/fk1)
+- [Go EVA-GALAXY transport library](https://pkg.go.dev/github.com/claytonralph/Eva-Galaxy-FK01/evagalaxy)
+- [Developer API documentation](https://github.com/claytonralph/Eva-Galaxy-FK01/blob/main/docs/DEVELOPER-API.md)
+
+These are separate FK-1 distributions, not the VAULT SDK or application downloads.
+
+## Support VTM Labs
+
+If you believe in open-source software and equal access to technology for everyone, consider donating to VTM Labs.
+
+Your donation will go directly towards cutting-edge research and the acquisition of laboratory hardware, helping us develop, test and improve open-source technology for the benefit of everyone.
+
+### Cryptocurrency donations
+
+| Cryptocurrency | Donation address |
+| --- | --- |
+| Zcash (ZEC) | `t1g4FKjmc4jxvVKZVRYesgHjzryFJx7SwPE` |
+| Bitcoin (BTC) | `bc1qtwyqjs53ea3hfhnwer49zag5w6wnqezf3rljxp` |
+| Litecoin (LTC) | `ltc1qhsjqh3lt6uvg6h7upx959rkml070yk7ul99f9m` |
+
+Please use the corresponding native cryptocurrency network and verify the address before sending. Donations are entirely voluntary.
+
+[Visit VTM Labs](https://vtmlabs.top/)
+
+**EVA-GALAXY VAULT · VTM Labs**
