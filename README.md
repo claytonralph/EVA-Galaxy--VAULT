@@ -44,8 +44,15 @@ For approved application assets, verify their SHA-256 hashes before extraction i
 
 The initial experimental SDK adapters are available in this repository:
 
-- [Go module](sdk/go/) (Go 1.23+, module path `github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go`).
-- [Python adapter](sdk/python/) (Python 3.11+, proposed PyPI distribution `eva-vault`, version 0.1.0rc1; registry publication pending).
+- **Go:** [SDK source](sdk/go/) · [Published version tag](https://github.com/claytonralph/EVA-Galaxy--VAULT/tree/sdk/go/v0.1.0-experimental) · [Go package directory](https://pkg.go.dev/github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go@v0.1.0-experimental). Go 1.23+. Git tag publication confirmed; public proxy and package directory indexing not independently verified.
+- **Python:** [SDK source](sdk/python/) · [PyPI eva-vault 0.1.0rc1](https://pypi.org/project/eva-vault/0.1.0rc1/). Python 3.11+. Published pre-release confirmed by the project owner.
+
+```sh
+go get github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go@v0.1.0-experimental
+pip install eva-vault==0.1.0rc1
+```
+
+Both SDKs require the separately downloaded native engine from [VAULT 1.0 Experimental](https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/tag/v1.0.0-experimental).
 
 Both adapters invoke the existing VAULT 1.0 engine, verify the exact platform executable SHA-256, and send credentials via stdin rather than command-line arguments. Both passed local Linux AMD64 round-trip tests in PERSONAL, QUANTUM and FORTRESS using independent identities. Windows and macOS adapter runtime qualification remains outstanding. The adapter does not bundle the native executable, and it is not the full offline developer kit. Recovery and trust lifecycle operations remain available through the desktop engine rather than the initial adapter API. Experimental public-data-only restrictions remain in force.
 
