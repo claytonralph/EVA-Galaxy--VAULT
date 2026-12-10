@@ -1,0 +1,3 @@
+# NEMESIS regression integration
+
+Original suite supplied by Claude, targeting 9383bde70392f19aa16e13779547f977d1a100cf. Original ZIP and logs retained separately. The original TestReqFinalisLimiterAdmitsEveryAdmittedProfile constructed a private 262144 KiB limiter; it now uses SharedLimiter, while research/finalis/nemesis_test.go independently invokes the actual backend limiter and exercises creation and opening. TestReqPasswordPreparationBothModes added. All TestDemo tests remain weakness characterisations, not security approvals. Linux-only execution; run with `go test -count=1 -tags 'nx2portable finalis_lab' -v ./nemesis ./research/finalis`.

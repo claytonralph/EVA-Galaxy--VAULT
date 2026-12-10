@@ -1,0 +1,19 @@
+# KINESIS 02 | METAMORPHOSIS | source boundary and acceptance review
+
+5 December 2026. Research checkpoint, not a new suite. Both candidates remain open.
+Read-only FK-1 source: claytonralph/Eva-Galaxy at 04bf88ec836b50e31b77adaf693772da244ee12a. The repository SOURCE-README distinguishes the canonical-v03 bridge baseline and maintenance-B engine revision. The browsable trees are not complete standalone builds.
+
+## Source evidence
+Under src/v1.0.0/source/, canonical-v03 and maintenance-B have matching Git blob identifiers for fk1/fk1.go (ceb585e984aff049d9f700adbef079b1d66993cb) and evagalaxy/conn.go (6ce4cd35f771f2108158fc2a9234bfe7f8f01bd6). Canonical SPEC.md blob 13c35bab6b793f3e3c6cda747b44e975f707480e is a draft and explicitly limits claims. It documents transport layering, TLS-derived bootstrap, directional chain evolution, bilateral fresh hybrid TURN, confirmation, bounded buffering and terminal abort. The source also exposes explicit signed LOCK-S confirmation configuration; do not confuse this with the draft base MAC-only LOCK. The core file warns against protecting real data and disclaims guaranteed zeroisation.
+
+- NewSession creates an endpoint; Seal/Open and StartTurn operate on records without being TCP methods. TURN requires a peer and fresh contributions, while deterministic per-record state evolution does not add entropy. Local operation is plausible, but not a demonstration of self-contained persistence.
+- The canonical fk1/harness_test.go (026dd55b73c798221cbb6e0747fe2eb5be6914f7) contains in-memory record delivery. fk1/fk1_test.go (6a6706654a0b3dfa903dbbb64e11dce0b885ba71) contains TestRoundTripManyEpochs and other channel tests. lock_confirmation_test.go (109b751637c340f0ba562ac5a56b272dc23ae583) includes explicit LOCK-S tests. These were inspected, not executed.
+- Conn derives initial FK-1 state from the TLS exporter, manages timing and confirmed delivery. Close discards tentative data. No public session persistence/resume API was identified in the two inspected core/transport files. This is a scoped observation, not an exhaustive audit.
+- Native storage needs distinct storage semantics; loopback normal receiver output does not retain channel ciphertext. A recorded channel is not by itself a recoverable archive. Both require independently reviewed persistence semantics, not an unreviewed live-session snapshot. Final archive completeness is distinct from epoch confirmation.
+- Original AEGIS remains independently active and must fail closed; no outer failure may authorise bypass. Full persistent credential compromise and common-host compromise remain exclusions.
+
+## Executed evidence
+KINESIS 01 manifest rechecked 3/3. Existing local VAULT checkpoint 957d98c on Go 1.27.3 linux/amd64: 42 PASS entries in go test -count=1 -v ./...; go vet, go mod verify, and synthetic CLI selftest succeeded. No new cryptographic implementation. Local abstract Python acceptance model: six unittest methods passed; enumerated 256 Boolean combinations (two candidate labels x seven assumed evidence flags), accepting two ideal cases and rejecting 254. Separately rejected ordinary receiver output, absent persistent context, and unknown candidate. The model tests policy consistency only; it assumes validity flags and provides no cryptographic security, persistence or isolation evidence.
+
+## Next acceptance milestone
+Restore exact FK-1 source-review packet under its published manifest before executing unmodified synthetic channel tests. Measure live channel completion and independently assess whether either proposed storage candidate can meet dormant restoration and AEGIS independence requirements. Keep both experimental, preserve all modes and user consent; no production format freeze. No write to FK-1. No GitHub compute requested. Argon2id dependency blocker remains unresolved.

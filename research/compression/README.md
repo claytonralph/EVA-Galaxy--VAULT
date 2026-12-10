@@ -1,0 +1,21 @@
+# NEXUS C1 | isolated compression and padding proposal
+
+Status: engineering experiment only. No acceptance gate is closed. No archive format is revised. This package is excluded from all normal builds. Run only on generated public fixtures. The Go/cgo wrapper uses the locally installed libzstd 1.5.7; upstream authenticity, licensing, advisories, API stability, portable dependency selection and native targets remain review items.
+
+## Proposed private envelope EGC1LAB1 (not a registered vault format)
+
+All integer fields are big-endian. Header 32 bytes: magic 8, codec 1 (0 raw, 1 Zstandard), padding flag 1 (0 or 1), reserved zero 2, original length u64, encoded length u64, pad length u32. Followed by exact body and zero padding. Padding flag 1 rounds total envelope size to next 4096-byte multiple; zero pad when aligned. Reject noncanonical flags, reserved fields, lengths, padding and raw length mismatch. Compression is level 3 and only selected if strictly smaller; no dictionary. Zstandard input is exactly one standard frame with known content size matching the declared length, no dictionary ID, window <= 4 MiB, no extra frames, skippable frames or trailing bytes. Decoder allocates the exact bounded logical output. The envelope is not self-authenticating.
+
+The candidate is bounded in memory, not a streaming production codec: <=64 entries, <=4 MiB logical bytes per entry, <=16 MiB aggregate logical, <=20 MiB aggregate wire and <=36 MiB aggregate wire + logical work accounting. Limits can only be tightened. All envelope headers are checked before logical output allocation; any failed decode returns no batch. The work quantity is a byte-based admission proxy, not a CPU deadline. C allocations and calls are not fully instrumented and a C call cannot be cancelled mid-operation. Go buffer clearing is best effort. Inputs are required to be immutable during decoding. No claim of secure erasure or resistance to concurrent hostile callers.
+
+## Integration experiment
+
+Tagged test wraps a generated envelope as an ordinary synthetic file in existing EGVARC01. All three modes encrypt and restore using the unchanged A1 implementation; outer tampering is rejected before restoration. The restored envelope is decoded separately only after complete outer authentication and successful restoration. This experiment is NOT an operational extraction pipeline: it does not demonstrate atomic publication of a decompressed file tree. The final implementation must validate authenticated manifest, codec/padding policy and logical quotas before decompression; verify original logical hashes, stage and atomically publish the logical tree after all checks; reserve compressed and logical resources including cleanup and crash residue. The final design must bind the codec and lengths to encrypted metadata and ensure complete replay verification. Do not silently interpret ordinary file bytes as envelopes, or change Core, VLC1 or EGVARC01 without explicit reviewed format allocation and migration policy.
+
+## Security review questions
+
+Compression leaks information through size, especially for attacker-influenced data mixed with secrets or observable repeated archive creation. The synthetic 4 KiB bucket does not remove all size leakage; total size, entry counts, block/record counts and public A1 fields may still leak. Do not claim anonymity or confidentiality of lengths. The proposed padding flag/length must be authenticated and private; require reviewer approval of policy, granularity, scope, defaults, overhead and downgrade rules. Compression and padding should be off unless explicitly approved. No adaptive attacker-controlled secret mixing in this experiment. Independent cross-implementation interoperability, dependency qualification, native tests, hostile corpus coverage, production quotas, streaming, filesystem and durability evidence remain open.
+
+## Reproduction
+
+Use the existing pinned Go 1.27.4 toolchain and authenticated local module cache. Linux only, C compiler, pkg-config, libzstd development headers and shared library. `go test -tags=c1lab -v ./research/compression` and `go test -tags=c1lab -v ./internal/labarchive -run '^TestC1AuthenticatedSyntheticRoundTrip$'` with CGO_ENABLED=1. Normal `go test ./...` excludes this candidate. No production binary is built using c1lab.

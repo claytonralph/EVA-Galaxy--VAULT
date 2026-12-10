@@ -1,0 +1,43 @@
+name: RELIC Argon2id compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/relic-argon2-lab.yml'
+      - 'research/relic/labs/argon2/argon2_test.go.fixture'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: https://proxy.golang.org
+      GOSUMDB: sum.golang.org
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Verify dependency and compare fixed public vectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$(mktemp -d)"
+          cp research/relic/labs/argon2/argon2_test.go.fixture "$lab/argon2_test.go"
+          cd "$lab"
+          go version
+          go mod init example.invalid/vault-argon2-lab
+          go mod edit -require=golang.org/x/crypto@v0.60.0
+          go mod download -json golang.org/x/crypto@v0.60.0 > module.json
+          python3 -c 'import json; d=json.load(open("module.json")); assert d["Sum"]=="h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I="; assert d["GoModSum"]=="h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U="; print("Pinned module sums matched")'
+          go mod tidy
+          go mod verify
+          cat go.mod go.sum
+          go test -count=1 -timeout=90s -v ./...
+          go vet ./...

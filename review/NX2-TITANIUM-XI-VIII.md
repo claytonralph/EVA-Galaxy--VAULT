@@ -1,0 +1,16 @@
+# TITANIUM XI.VIII | Distribution inventory and combined Windows evidence intake
+
+8 December 2026. Parent `2c0bcd213dcad17d9329fdd21f8e6252719b5755` (51 commits). No cryptographic or application implementation changes, no rebuilt application binaries, no independent gate closure, no new dependencies. All release and format gates remain OPEN.
+
+## Completed
+
+- Combined Windows offline reference generated from the existing combined kit and the two independently retained child SHA-256 digests. The wrapper must identify both children, report exact child counts and exit values, preserve failure states, and supply both independently reviewed child logs. No native Windows run is inferred. Twelve new synthetic wrapper tests exercise the real child reviewers, including failure, missing/duplicate evidence and inconsistent logs.
+- Portable Windows postflight evidence now requires the exact manifest count from the reference (3481 files for the existing XI.V kit); accepts UTF-16 BOM or UTF-8 output. Regenerate old Windows references. Two new adversarial tests. Prior Linux portable and XI.VII security evidence was re-reviewed successfully; this is not a new native execution.
+- Four exact distribution SHA-256 values verified against retained historical package records, both outer and nested application manifests checked, and 33 Go executables inspected using the pinned Go 1.27.4 metadata reader without executing the packaged binaries. All embedded Go module records matched go.sum; module notices were present. Windows expanded Python runtime matched the original upstream-asset files byte-for-byte (3386 regular files). All four acquired runtime digests matched retained release metadata, and the Unix embedded runtime archives matched the original downloads. Runtime licence files, native file candidates and Python distribution metadata are inventoried. Pip 26.3 is included in each acquired runtime. Linux additionally retains the old bundled runtime under Application/runtime; its outer manifest and notices are recorded, not a complete native linkage or transitive-component review. Four current distribution inventory JSON files are evidence, not an approved SBOM or a vulnerability scan. The upstream release metadata was retained from acquisition; no independent new provenance attestation or live advisory clearance is claimed.
+- Full Python tooling suite 120/120 passed; Go vet, module verification and 32-target source dependency isolation audit passed. The previous 1411-pass full Go regression remains the last full run; no source or build change in Go, no fresh full regression claimed.
+
+## Intake command
+
+`python tools/review_combined_windows_evidence.py review combined-windows-reference.json VAULT-ALL-WINDOWS-RESULTS-....zip`
+
+The reference is in the XI.VIII evidence directory and must be obtained separately from the returned host evidence. Exit zero means consistency only. Report native attestation as false, and never approve production from this tool. Existing qualification ZIP remains unchanged. Native Windows and macOS results have not been supplied; independent cryptographic review, format allocation, production codec and runtime acceptance, full SBOM/advisory clearance, operational integration, extended fuzzing/physical timing and 50/100 GB evidence remain open. No remote writes or GitHub compute.

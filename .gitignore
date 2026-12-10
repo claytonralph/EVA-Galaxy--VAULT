@@ -1,0 +1,8 @@
+/vault
+/vault.exe
+/dist/
+*.eva
+*.key
+*.pem
+.env
+__pycache__/

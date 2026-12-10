@@ -1,0 +1,5 @@
+# VERITAS I | Research intake
+
+6 December 2026. Owner supplied 1313EVA-GALAXY-VERITAS-I-GENESIS.zip. Package SHA-256 31c3cb8fa97b35525131cf2a047625cbcea4109bb34e690a1102ce49b4f9680f. Independently verified all 28 manifest hashes and read files 15 and 17. Experiments not rerun.
+
+Adopt independent verification dimensions rather than an implied ladder. Historical slot consistency, current credential possession, integrity, policy and actual restoration are distinct. Original intended contents require an independent reference list. Local checks should reuse restoration code; optional future reports must not downgrade baseline policy. No public password proof or universal restorability guarantee. V7 and V8 potentially original only, unconfirmed. Candidate B remains external research, not a release dependency. Proposed archive commitment does not by itself close RELIC VIII slot-level commitment requirement. Preserve baseline release gates. Do not implement the experimental GHASH path or public proofs now. No production format changes from this intake.

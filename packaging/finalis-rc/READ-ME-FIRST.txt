@@ -1,0 +1,43 @@
+EVA-GALAXY VAULT | FINALIS RELEASE CANDIDATE 2 | PUBLIC DATA ONLY
+
+This is the Windows filesystem correction candidate, not a stable or confidential-use release.
+See App/BUILD-PROVENANCE.txt for the application commit.
+Check the outer ZIP/TAR SHA-256 from a trusted channel before extracting or running.
+Never use real private files, passwords or identities in these qualification tests.
+
+Windows x64: extract to a NEW directory on a local NTFS disk. Double-click
+RUN-ALL-TESTS.cmd. No Go SDK, Python installation, internet or administrator
+privileges are required. A few symlink tests require Developer Mode or privilege;
+the evidence will list skips instead of calling them passed. Windows runs fast native preflight checks before the full suite. Run the actual GUI
+in a logged-in desktop session. Return the evidence ZIP even if a test fails.
+Windows ReFS is not supported by the current explicit NTFS admission policy.
+
+Linux/macOS: extract tar.gz preserving file permissions. From a graphical login
+run ./RUN-ALL-TESTS.command (Linux may use xvfb-run). macOS unsigned code may be
+blocked by OS policy; this kit does not bypass it. All test binaries are compiled
+for the kit's target architecture. The Windows and macOS test runs must happen on
+native hardware/VMs; compiling them is not native qualification.
+
+Large archive tests: Windows double-click RUN-50-100GB-TESTS.cmd and choose an
+existing folder on a local disk with at least 308 decimal GB of free capacity
+(the program actually requires 3x requested bytes + 8 GiB). On Linux/macOS run:
+  ./RUN-ALL-TESTS.command --work-parent /path/to/large/disk --large 50 100 --large-only
+Both sizes are exact decimal GB of physically written public upstream Go archive
+copies, not sparse files. All three modes; raw/no padding for repeatable physical
+volume stress. This is a repeated genuine public payload, NOT a varied 100 GB
+corpus or compressed/padded 100 GB qualification. Hashes of every input and
+restored file are checked. Work is isolated and generated test files only are
+removed. Full tests use public fixtures and real upstream corpus as well.
+
+The default native test run does not include 50/100 GB by design; the large tests
+are a separate explicit disk-consuming action. A blocked or skipped test is
+not a pass for the omitted security requirement. Logs include platform identity,
+package logs, per-operation results and skipped cases, and are written into RESULTS inside
+this kit. Upload UPLOAD-RESULTS.zip directly beside the launcher (later runs use a unique suffix). No automatic upload or telemetry.
+
+Install: Windows INSTALL-WINDOWS.cmd; Linux/macOS INSTALL-UNIX.command. Choose
+an absolute NEW directory under an existing trusted local parent. The installer
+verifies manifests and never replaces an existing destination. Installed GUI launcher is
+START-VAULT.cmd or START-VAULT.command (relative to installed directory).
+The distribution is unsigned and laboratory-only; no licensing or security gate
+is waived. No commercial MSI or PKG signature is claimed.

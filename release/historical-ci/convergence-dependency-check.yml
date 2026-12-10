@@ -1,0 +1,68 @@
+name: CONVERGENCE dependency qualification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/convergence-dependency-check.yml'
+      - 'research/convergence/dependencies/go.mod.fixture'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module-provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: https://proxy.golang.org
+      GOSUMDB: sum.golang.org
+      GOPRIVATE: ""
+      GONOSUMDB: ""
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Verify isolated declared dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          lab="$(mktemp -d)"
+          cp research/convergence/dependencies/go.mod.fixture "$lab/go.mod"
+          cd "$lab"
+          go version
+          test "$(go env GOSUMDB)" = sum.golang.org
+          test -z "$(go env GONOSUMDB)"
+          test -z "$(go env GOPRIVATE)"
+          go mod download -json all > downloads.json
+          python3 - <<'PY'
+          import json
+          s=open("downloads.json").read()
+          decoder=json.JSONDecoder()
+          entries={}
+          while s.strip():
+              s=s.lstrip()
+              item,n=decoder.raw_decode(s)
+              s=s[n:]
+              assert not item.get("Error"), item.get("Error")
+              assert item.get("Sum","").startswith("h1:")
+              assert item.get("GoModSum","").startswith("h1:")
+              entries[item["Path"]]=(item["Version"],item["Sum"],item["GoModSum"])
+          expected={
+              "golang.org/x/crypto":("v0.60.0","h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=","h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U="),
+              "golang.org/x/sys":("v0.50.0","h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=","h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og="),
+          }
+          for path, value in expected.items():
+              assert entries[path]==value, path
+          assert entries["golang.org/x/term"][0]=="v0.48.0"
+          print("Historical sums matched: 4/4")
+          for path,value in sorted(entries.items()):
+              print(path,*value)
+          PY
+          go mod verify
+          go list -m -mod=readonly all
+          cat go.sum
+          echo "Dependency-only evidence; no candidate code compiled or executed"

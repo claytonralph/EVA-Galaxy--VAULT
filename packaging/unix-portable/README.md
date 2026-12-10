@@ -1,0 +1,4 @@
+# EVA-GALAXY VAULT | TITANIUM X Unix portable laboratory kit
+
+Synthetic public fixtures ONLY. Not a production release. No confidential data.
+Extract the outer .tar.gz to a fresh directory, preserving executable permissions. On macOS double-click START-VAULT.command or QUALIFY-VAULT.command; on Linux open a terminal in the extracted directory and run `sh PORTABLE.sh start` or `sh PORTABLE.sh qualify`. The graphical display must be available. No system Python required; compatible system libraries/display services are still required. macOS unsigned code may be blocked by system policy; no security policy bypass is included. Qualification results ZIP is created next to the kit. Do not mix kits or put other files inside them. Runtime archive is unchanged from the acquired upstream candidate and extracted into a fresh private temporary directory. No production runtime provenance or redistribution approval is claimed.

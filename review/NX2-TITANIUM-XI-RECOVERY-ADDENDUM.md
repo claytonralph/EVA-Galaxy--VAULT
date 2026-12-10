@@ -1,0 +1,19 @@
+# TITANIUM XI | Recovery and proof clarification (engineering addendum)
+
+8 December 2026. **Conditional laboratory reasoning; independent review remains open.** This addendum does not alter the frozen A1, GUARDIAN VII or NX2 wire specification. It qualifies two statements in the earlier review drafts; those originals are retained for audit.
+
+## PO-NX-9 / Q2 / CR-4: multiple complete factor pairs
+
+R1 retains F0: an archive with s FORTRESS slots has an access structure OR over s complete ANDs. The 7 December study §4.1 assertion of “no better advantage than against a single FORTRESS slot” is too strong as a general quantitative claim. More slots expose more targets, and there is no universal equality with the security of one slot. Define E_i as successful compromise of slot i's complete factor pair or a cryptographic break sufficient to recover its FK. The probability of a union of E_i is at most the sum of their probabilities, without assuming independent events. A separate term must account for shared primitive/composition failures, multi-user/multi-target reductions and public-information/timing effects; no concrete bound is established here. An attacker can target the easiest complete pair. Reusing passwords or keys creates correlated compromises; operational enrolment and custody would need review and independently separated factors. A second slot adds work and public metadata. No anonymity or side-channel guarantee is added.
+
+In the conditional ideal per-slot model, cross-slot combinations do not complete an AND because the credential slot context includes index, factors' public context and encapsulation, with per-slot Tcom and wrapped FK. This is not a reduction proof for A1. Q2, CR-4, PO-NX-9 and all A1 review gates remain open. No recovery route is enabled. No revocation in place; old archives retain old access.
+
+New evidence: three FORTRESS slots in permuted order (C, A, B) plus unrelated D, all public fixture keys and passwords. The 5x5 Cartesian matrix includes missing factors: 3 matching pairs open and restore all content, 13 nonmatching complete pairs fail class C, 9 missing-factor combinations fail admission. Two local policy limits (slot count and aggregate Argon work) fail admission. The Go engine and existing independent Python reader each passed all 27. Synthetic fixture seeds are public, not a recovery-code generator or operational key store. This tests one construction instance and one permutation, not all adversaries or timing behaviour.
+
+## PO-NX-6: canonicality and interoperable codecs
+
+The earlier §6 description “exactly one accepted plaintext stream” is too strong across distinct conforming compression encoders. Existing portable-vs-libzstd replay already demonstrated byte differences for six compressed fixtures. The strict canonical grammar of catalogue ordering, logical block split, raw length, padding and metadata is distinct from a unique compressed representation. Multiple valid Zstandard frames can encode the same logical block. Do not infer cross-encoder byte identity, unique ciphertext (fresh FK), or complete absence of parser differentials from re-encoding a finite corpus. The exact accepted frame profile and same-encoder determinism remain engineering requirements. Cross-encoder logical interoperability and the full independent review remain separate. No codec or format rule is changed here.
+
+## PO-NX-8 local filesystem boundary
+
+The trusted stable private destination parent and journal assumption T-3 is material. `sameOwnedPath` is a best-effort identity recheck, not an atomic defence against a hostile same-privilege process racing a subsequent rename or deletion. Native qualification does not prove that broader threat model. Retain the explicit trust assumption and seek reviewer disposition before making stronger claims. No transactional recovery or filesystem proof is closed.

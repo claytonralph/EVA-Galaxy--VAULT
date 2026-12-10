@@ -1,0 +1,19 @@
+# Dependency plan
+Initial target Go 1.27.4: https://go.dev/dl/ and https://go.dev/doc/devel/release . Verify latest patch and official checksums before installation. Standard library candidates: crypto/aes, crypto/cipher, crypto/rand, crypto/ecdh, crypto/mlkem, crypto/mldsa, crypto/hpke, crypto/ed25519, crypto/hkdf, crypto/sha3. Hybrid HPKE candidate references draft-ietf-hpke-pq; pin exact revision, suite and encoding after review; no claim of final standard.
+
+External candidates: golang.org/x/crypto/argon2; github.com/klauspost/compress/zstd. Not imported or pinned yet because the scaffold does not use them. During GENESIS select reviewed exact module versions, verify checksum database and advisory status, generate go.sum, retain notices, run go mod verify, record SBOM. No fictitious lockfile. GUI framework selection deferred to PHOENIX. No external runtime service.
+
+References: https://pkg.go.dev/crypto/hpke@go1.27.4 ; https://pkg.go.dev/crypto/mlkem ; https://pkg.go.dev/crypto/mldsa ; https://pkg.go.dev/golang.org/x/crypto/argon2 ; https://pkg.go.dev/github.com/klauspost/compress/zstd .
+
+## Batch 01 observed environment
+- Both supplied Go 1.27.3 archives match the official download checksums at https://go.dev/dl/ (binary 65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40; source 6e7749035cf360f06b2575d162ea79df9fda8ef671889e5c375f8e50777f26bb).
+- Linux amd64 tests use the verified 1.27.3 binary; go.mod minimum raised to 1.27.3. Target 1.27.4 remains unchanged, verified in official release history https://go.dev/doc/devel/release but not installed locally.
+- Standard-library AES-GCM random-nonce API tested. crypto/mlkem, crypto/mldsa and crypto/hpke package names resolve, but no PQ tests or implementation in this batch.
+- Argon2id candidate golang.org/x/crypto v0.60.0 (https://pkg.go.dev/golang.org/x/crypto@v0.60.0/argon2) download blocked by DNS. No module added, no go.sum invented. Zstandard remains unselected; no dependency advisory or licence clearance claimed.
+- go mod verify passed with no external modules. Standard library licence belongs to Go distribution; retain required notices before distribution. CI action version tags remain provisional and must be replaced with reviewed immutable commit pins.
+
+## Prototype.4 | TRINITY III laboratory integration (7 December 2026)
+Go 1.27.4 and the existing candidate A1 format-4 source are retained. The authorised private workflow 47872608195, job 146815806857, downloaded pinned Go modules through the official proxy and matched the six pinned module and go.mod checksum records for x/crypto v0.60.0, x/sys v0.50.0 and x/text v0.44.0 against sum.golang.org. `go mod verify` passed remotely and again on the locally retrieved cache. The artifact SHA-256 is `86927b82ae9f6f665ead4288345bf06249d3eaf7278236502875942f9e7cc352`. Additional transitive checksums from the authenticated export are preserved in go.sum; no dependency version was changed. The historical dependency notes above remain evidence of their original checkpoints. Licence and advisory review, exact HPKE draft/vector qualification and final SBOM remain outstanding. Zstandard remains unimplemented. This is not a security gate closure.
+
+## TITANIUM X.IV portable codec laboratory candidate
+`github.com/klauspost/compress v1.20.2` pinned in go.mod and go.sum after owner-supplied authenticated Go checksum-database acquisition, local digest comparison and offline verification. Only `research/nexus2` with opt-in `nx2portable` imports the dependency. Existing release command routes remain disabled. Retain the module licence; independent advisory review, resource bound evaluation and production approval are outstanding. Acquired Python review/runtime candidates are not production dependencies. See review/NX2-TITANIUM-X-IV.md.

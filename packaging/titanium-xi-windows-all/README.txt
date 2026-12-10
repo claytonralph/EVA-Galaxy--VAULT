@@ -1,0 +1,2 @@
+EVA-GALAXY VAULT | Windows combined native qualification
+Extract this entire ZIP into its own folder on a local NTFS drive. Double-click RUN-ALL-VAULT-TESTS.cmd. Upload the generated VAULT-ALL-WINDOWS-RESULTS-*.zip, even if a test fails. Do not run any other command. No dependencies or network required. Public synthetic tests only. Windows execution not yet qualified. The two child ZIPs are hash-checked before extraction; each child runner retains its original qualification checks.

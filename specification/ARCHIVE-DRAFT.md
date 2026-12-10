@@ -1,0 +1,8 @@
+# EVA archive format | design draft 0.1 (not wire-compatible)
+An offline portable container with authenticated content and encrypted internal metadata. No final byte format or suite is approved. File extension .eva reserved for this project concept; collision review pending.
+
+Design layers: minimal public preamble and version; mode-specific key protection envelope; authenticated encrypted metadata/manifest; bounded content records; authenticated completeness marker. No plaintext paths. Public size and necessary cryptographic metadata may leak. Reader must reject unknown versions, malformed or oversized fields and trailing unauthorised content. Authentication and archive completeness must precede committing restored output. Use a separate output path, never modify originals, no overwrite by default.
+
+PERSONAL: Argon2id password-derived wrapping protection plus AES-256-GCM data protection. QUANTUM: reviewed ML-KEM-768/X25519 hybrid recipient protection plus AES-256-GCM. FORTRESS: require both password and recipient private key, with no alternate envelope bypass. Optional signatures use ML-DSA-65 and clearly specified signer trust policy.
+
+OPEN design decisions: canonical byte encoding; suite IDs and version binding; exact reviewed hybrid construction and KDF; KDF parameter ceilings and calibration; nonce and key usage limits; authenticated record order/termination; metadata schema and size limits; compression bounds; path normalisation and collision rules; atomic commit behaviour by platform; recipient identifier privacy; signature transcript; key recovery and backup policy. Record each decision with rationale and test vectors before freeze. No static forward secrecy claim. Archive modification/rekey cannot revoke previously copied ciphertext.

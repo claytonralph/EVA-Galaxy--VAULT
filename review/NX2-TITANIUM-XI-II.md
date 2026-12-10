@@ -1,0 +1,16 @@
+# TITANIUM XI.II | Laboratory archive admission and recovery security
+
+8 December 2026. **No production approval.** Exact predecessor `15e0e0c8f2bdb748542f6d4c7840143fb2d2b259` restored from the 41-commit bundle; all 1,839 baseline manifest entries checked. Code checkpoint `1362ed9855e48ade31d6e7e9387807aa807f1486`.
+
+## Fixed defect
+The public fields of the laboratory `Plan` could diverge from its private encoded pass-1 catalogue. Original negative reproductions recorded: changing N produced 334,371 bytes and nil error; changed padding/compression fields and private catalogue also produced nil errors; other mutations emitted partial bytes before rejection. This is a trusted caller consistency defect, not a remote credential break. `validForWrite` now checks catalogue validity and exact canonical bytes, metadata count, padding/compression policy and N before key derivation/output. The file wrapper checks before disk reservation and staging, after the existing destination refusal. Thirteen mutations and a valid control passed. First full regression caught changed error precedence for an existing destination, not an actual overwrite; initial failed log retained, corrected order and full rerun passed. Concurrent mutation remains outside the API contract. No wire-format or cryptographic primitive changes.
+
+## Security evidence
+- Full portable-tag Go suite: 1,359 named pass events, nine skips, zero failures, 18 test-bearing packages. Final `go vet` and offline `go mod verify` passed.
+- Three-slot FORTRESS Cartesian factor matrix: 25 combinations (3 matched, 13 class C, 9 admission) plus two resource-admission cases, all passed in Go and independent Python (pinned pyca/PRECIS/Argon2 dependencies). Public test archive and fixture descriptors retained. Independent implementation does not mean independent human review.
+- Release isolation audit: 32/32 graphs across four commands, four OS/architecture targets and default/portable tags; 7/7 classifier unit tests. Existing `vault-recovery-lab` MONOLITH dependency explicitly allowed, NX2 and klauspost codec absent from all command graphs. Source audit is not proof of arbitrary binary behaviour.
+- All four standalone Go security test binaries cross-built; native Linux executed the packaged binary via the Unix qualification launcher: 88 named passes, no skips, including 44 exact historical vector outcomes, recovery and plan mutations. Windows/macOS binaries and launchers are unexecuted native candidates.
+- Supplemental ZIP includes public archive vectors, launchers and retained notices; existing four XI GUI kits are deliberately unchanged. No operational application engine change.
+- Preserved prior review text and added recovery/PO-NX-6/PO-NX-8 caveats in `review/NX2-TITANIUM-XI-RECOVERY-ADDENDUM.md`. Multi-target risk and non-unique compressed representation are explicit. No claim of formal proof, timing security or hostile same-privilege filesystem safety.
+
+Frozen A1, GUARDIAN VII, command, desktop and specification trees unchanged; no operational NX2, no permanent identifiers, no new dependencies, no GitHub writes or compute. Mandatory independent review, formal format allocation, native Windows/macOS, production codec and lifecycle acceptance, real credential store, operational archive integration, 50/100 GB and release signing remain open.

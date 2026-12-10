@@ -1,0 +1,11 @@
+# EVA-GALAXY VAULT 1.0 Prototype.9 | NEXUS DESKTOP
+
+Public synthetic laboratory only. Start with START-VAULT.cmd (Windows) or START-VAULT.sh (Linux/macOS). Python 3 with Tk is required. Native binaries are unsigned. On Linux, restore execute permissions if the ZIP extractor strips them. On macOS, the binaries were cross-built only; native qualification and signing remain outstanding.
+
+The existing three credential demonstration modes are unchanged. The new Recovery lab tab on Linux and macOS connects to `vault-recovery-lab`, a separate synthetic MONOLITH command. It generates public content in a fresh private workspace, encrypts it with an ephemeral random key, then authenticates and publishes the contents. A simulated post-rename sync failure leaves a persistent receipt and 4 MiB declared charge. Inspect the same workspace after restarting the app, then explicitly confirm verification and accounting reconciliation. The exact transaction ID is rechecked under the session lock, published bytes are reread, and output is never deleted. A clear status reports absence of pending accounting, not an inventory of existing files. Absent or ambiguous paths require manual investigation. No real archives, credentials or sensitive inputs are supported by this bridge. It is not a signed A1 archive, production key schedule or real power-loss test. Recovery assumes an exclusively controlled stable local filesystem. Receipts and markers are not authenticated against a hostile owner.
+
+Windows recovery publication remains disabled. The other existing laboratory operations remain available. No operational credential route or review gate was enabled. No portable compression integration or format allocation has been made. The underlying legacy native demo may still report its historical Prototype.4 component version; the desktop package is Prototype.9.
+
+The GUI now requires native completion evidence for create/reopen/recovery and three-mode tests. A zero exit without the expected operation output is rejected. This is diagnostic validation, not a cryptographic trust boundary.
+
+Run TEST-DESKTOP.cmd on Windows or `python3 test_desktop.py` under a desktop display on Unix. Linux desktop tests passed; the Windows and macOS builds are not native execution results.

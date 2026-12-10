@@ -1,0 +1,8 @@
+# Owner publication checklist | source-only repository
+
+This ZIP is the proposed public repository working tree, not a release bundle. It contains no Git history, application executables, installers, SDK archives or raw qualification evidence.
+
+1. Review the exact contents and resolve all applicable gates in RELEASE-GATES.md, including latest UI native confirmation, security review, redistribution rights and private vulnerability reporting. Approve the separate repository name. Never change visibility of the private engineering repository or upload this tree over it.
+2. Extract the ZIP into an empty folder. Open that folder (the one containing README.md and go.mod) in GitHub Desktop or Git Bash. Create a new local repository and commit its contents. Do not add a default README or licence from GitHub, because this snapshot already contains them. Publish to a new separate repository, initially private until all applicable source-publication approvals are complete. Proposed name: Eva-Galaxy-Vault-Public. Keep the Go module path unchanged until a deliberate, tested migration.
+3. Once the applicable publication gates are satisfied, the owner may make the separate repository public. Create a draft prerelease at the approved source commit with tag `v1.0.0-experimental`. Upload the approved application assets and offline SDK separately, with their actual asset SHA-256 manifest. The root SHA256SUMS.txt in this source ZIP covers only this source snapshot, not release binaries. Use RELEASE-NOTES.md and verify the uploaded asset hashes.
+4. No automatic publishing, visibility changes, tag creation or uploading of private history is performed by this ZIP. Do not use the experimental label to waive an applicable gate.

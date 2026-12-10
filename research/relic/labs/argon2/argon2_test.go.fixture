@@ -1,0 +1,30 @@
+// Public synthetic laboratory vectors only. Not a password or archive API.
+package argon2lab
+
+import (
+    "encoding/hex"
+    "fmt"
+    "testing"
+    "time"
+    "golang.org/x/crypto/argon2"
+)
+
+func TestCrossImplementationVectors(t *testing.T) {
+    password := []byte("VAULT synthetic public password fixture v1")
+    salt := []byte("VAULT-fixture-01")
+    vectors := []struct{ memory uint32; expected string }{
+        {65536, "4355e7cdf010ff13d7cd06aa5bbf9b4205e6eeecfb4c4217e4066cc74ed0657e"},
+        {131072, "ce2b31ad418fa5e7c03cefcab62c938895760f527ec34c7069ef9301b2acbb7c"},
+        {262144, "75dd3463c96da06086762090fbd11ea36dc9d9a9580433a5cc04d5356aca7a3e"},
+    }
+    for _, v := range vectors {
+        t.Run(fmt.Sprintf("%dMiB", v.memory/1024), func(t *testing.T) {
+            start := time.Now()
+            out := argon2.IDKey(password, salt, 3, v.memory, 4, 32)
+            if hex.EncodeToString(out) != v.expected {
+                t.Fatal("cross-implementation vector mismatch")
+            }
+            t.Logf("public fixture matched; elapsed=%s", time.Since(start))
+        })
+    }
+}

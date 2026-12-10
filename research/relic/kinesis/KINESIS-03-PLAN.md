@@ -1,0 +1,4 @@
+# KINESIS III | IGNITION experiment plan
+Continue from bb3bf45. Local Go 1.27.3 works. KINESIS 02 manifest verified 4/4; unchanged AEGIS regression repeated successfully. Local DNS prevented downloading the published source packet.
+
+One Linux-only authorised CI run is proposed to conserve compute. Source-review packet from the pinned public FK-1 commit 04bf88ec836b50e31b77adaf693772da244ee12a, verified against the published SHA-256. Select the original core using five independently retrieved Git blob IDs. Only the original TestRoundTripManyEpochs and TestLockSOrdinaryTurns honest-session cases are scheduled. This is a channel reproduction, not a storage implementation or whole-release rebuild. Archived scripts/workflows are not executed. Separate Argon2id module download probe is not a dependency approval or implementation. No production format changes. Both candidates remain open.

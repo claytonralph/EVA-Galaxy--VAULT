@@ -1,0 +1,39 @@
+{
+  "backend_commit": "3dccd52179f85e6a563e4424ddbe67f0e02fb728",
+  "qualification_commit": "2a9a09ec14c30b46f040db704430d32f71421be8",
+  "source_files_matched_git": 560,
+  "excluded_private_qualification_files": 8,
+  "documentation_replaced": [
+    "README.md",
+    "SECURITY.md",
+    "release/RELEASE-GATES.md",
+    "release/PUBLISH.md"
+  ],
+  "archived_workflows": [
+    ".github/workflows/convergence-dependency-check.yml",
+    ".github/workflows/guardian-qualification.yml",
+    ".github/workflows/native-ci.yml",
+    ".github/workflows/relic-argon2-lab.yml",
+    ".github/workflows/relic-ignition.yml"
+  ],
+  "secret_pattern_matches": [],
+  "code_changed": true,
+  "previous_snapshot_ui_commit": "ea1f3e3967218792666b7df10733a9cded2ac947",
+  "latest_modern_ui_source_archive_sha256": "191dda7d7ae497ded23f3fbbc82952288c4e09a6eefff675adbb33589060df8b",
+  "latest_modern_ui_source_changes": [
+    "research/finalis/desktop.py",
+    "research/finalis/test_modern_ui.py",
+    "tools/modernize_vault_distribution.py"
+  ],
+  "modern_ui_native_confirmation": "Linux 8/8; Windows/macOS pending",
+  "code_changed_since_modern_source_archive": false,
+  "documentation_replaced_for_this_export": [
+    "README.md",
+    "release/QUALIFICATION.md",
+    "release/RELEASE-GATES.md",
+    "release/RELEASE-NOTES.md",
+    "release/PUBLISH.md",
+    "release/SOURCE-PROVENANCE.json"
+  ],
+  "source_only": true
+}

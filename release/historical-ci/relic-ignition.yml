@@ -1,0 +1,46 @@
+name: RELIC IGNITION source reproduction
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/relic-ignition.yml', 'research/relic/kinesis/verify_ignition_source.py']
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Fetch and verify published FK-1 source packet
+        run: |
+          curl --fail --location --retry 2 --max-time 120 'https://raw.githubusercontent.com/claytonralph/Eva-Galaxy/04bf88ec836b50e31b77adaf693772da244ee12a/Releases/v1.0.0/EVA-GALAXY-v1.0.0-SOURCE-REVIEW.zip' -o "$RUNNER_TEMP/fk1-review.zip"
+          echo "198078c450f2fceaef10c563996e5649dea521115dae5ee5477243b35f5667ee  $RUNNER_TEMP/fk1-review.zip" | sha256sum -c
+          python3 research/relic/kinesis/verify_ignition_source.py "$RUNNER_TEMP/fk1-review.zip" "$RUNNER_TEMP/ignition"
+      - name: Reproduce original honest-session tests only
+        working-directory: ${{ runner.temp }}/ignition
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: 'off'
+          GOSUMDB: 'off'
+        run: |
+          go version
+          go test -count=1 -timeout=90s -run '^(TestRoundTripManyEpochs|TestLockSOrdinaryTurns)$' -v ./fk1
+      - name: Probe pinned Argon2id candidate dependency
+        if: always()
+        working-directory: ${{ runner.temp }}
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: |
+          mkdir -p argon2-probe
+          cd argon2-probe
+          go mod init example.invalid/vault-dependency-probe
+          go mod download -json golang.org/x/crypto@v0.60.0
