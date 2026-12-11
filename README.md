@@ -12,8 +12,8 @@
   <a href="https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-2.0.0-167d92?style=flat-square" alt="Official release 2.0.0"></a>
   <a href="https://doi.org/10.5281/zenodo.25102761"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25102761.svg" alt="Zenodo DOI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-Apache%202.0-314e70?style=flat-square" alt="Apache 2.0"></a>
-  <a href="https://github.com/claytonralph/EVA-Galaxy--VAULT/tree/sdk/go/v0.2.0/sdk/go"><img src="https://img.shields.io/badge/Go%20SDK-0.2.0-00ADD8?style=flat-square" alt="Go SDK 0.2.0"></a>
-  <a href="https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Python%20SDK-2.0.0-3776AB?style=flat-square" alt="Python SDK 2.0.0"></a>
+  <a href="https://pkg.go.dev/github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go@v0.2.0"><img src="https://pkg.go.dev/badge/github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go.svg" alt="Go SDK documentation"></a>
+  <a href="https://pypi.org/project/eva-vault/2.0.0/"><img src="https://img.shields.io/pypi/v/eva-vault?style=flat-square&amp;label=PyPI" alt="Python SDK on PyPI"></a>
   <a href="https://vtmlabs.top/"><img src="https://img.shields.io/badge/VTM-Labs-6755a4?style=flat-square" alt="VTM Labs"></a>
 </p>
 
@@ -143,17 +143,17 @@ Extraction authenticates the archive and stages content before controlled public
 
 | Distribution | Version | Requirements and access |
 | --- | --- | --- |
-| Go | 0.2.0 | Go 1.23+ · [Tagged source](https://github.com/claytonralph/EVA-Galaxy--VAULT/tree/sdk/go/v0.2.0/sdk/go) · [API guide](sdk/go/) |
-| Python | 2.0.0 | Python 3.11+ · [Wheel](https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/download/v2.0.0/eva_vault-2.0.0-py3-none-any.whl) · [API guide](sdk/python/) |
+| Go | 0.2.0 | Go 1.23+ · [pkg.go.dev](https://pkg.go.dev/github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go@v0.2.0) · [Tagged source](https://github.com/claytonralph/EVA-Galaxy--VAULT/tree/sdk/go/v0.2.0/sdk/go) · [API guide](sdk/go/) |
+| Python | 2.0.0 | Python 3.11+ · [PyPI](https://pypi.org/project/eva-vault/2.0.0/) · [Wheel](https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/download/v2.0.0/eva_vault-2.0.0-py3-none-any.whl) · [API guide](sdk/python/) |
 | Combined SDK | 2.0 | [SDK distribution](https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/download/v2.0.0/EVA-GALAXY-VAULT-2.0-SDK.zip) |
 | Developer kit | 2.0 | [Source, four native engines, pinned offline Go modules, examples and build scripts](https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/download/v2.0.0/EVA-GALAXY-VAULT-2.0-DEVELOPER-KIT.zip) |
 
 ### Go
 
-The Go SDK tag is published on GitHub. To resolve the module directly through Git when registry indexing is not yet available:
+The Go SDK v0.2.0 is published on GitHub and indexed on [pkg.go.dev](https://pkg.go.dev/github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go@v0.2.0). Install it in your Go project:
 
 ```sh
-GOPROXY=direct go get github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go@v0.2.0
+go get github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go@v0.2.0
 ```
 
 ```go
@@ -168,7 +168,13 @@ import vault "github.com/claytonralph/EVA-Galaxy--VAULT/sdk/go"
 
 ### Python
 
-Install the supplied wheel from the release or the Zenodo deposit:
+Install the official Python SDK 2.0.0 from [PyPI](https://pypi.org/project/eva-vault/2.0.0/):
+
+```sh
+python -m pip install eva-vault==2.0.0
+```
+
+For offline installation, use the supplied wheel from the release or Zenodo deposit:
 
 ```sh
 python -m pip install eva_vault-2.0.0-py3-none-any.whl
@@ -198,7 +204,7 @@ Both adapters use the separately supplied native engine (`finalis-lab.exe` on Wi
 | `exchange-verify` | Authenticate and verify an archive |
 | `exchange-restore` | Restore authenticated archive contents |
 
-Additional recovery, identity rotation and trust lifecycle operations are available in the desktop engine and source. SDKs have passed Linux and Windows functional round trips on the pinned engines. New registry indexing and PyPI publication have not been independently confirmed; the release packages provide offline installation.
+Additional recovery, identity rotation and trust lifecycle operations are available in the desktop engine and source. SDKs have passed Linux and Windows functional round trips on the pinned engines. Both SDK registry listings were confirmed from the published package pages supplied by the maintainer on 11 December 2026. The release packages also provide offline installation.
 
 ### Build from source
 
