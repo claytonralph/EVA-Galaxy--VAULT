@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use EVA-GALAXY VAULT, please cite this release."
+title: "EVA-GALAXY VAULT 2.0: Hybrid Post-Quantum Cryptography, Authenticated Encryption and Secure Archive Architecture | Scientific White Paper and Complete Open-Source Software Release"
+type: software
+authors:
+  - family-names: Clayton
+    given-names: Ralph
+    affiliation: VTM Labs
+version: "2.0.0"
+date-released: 2026-12-11
+doi: 10.5281/zenodo.25102761
+repository-code: https://github.com/claytonralph/EVA-Galaxy--VAULT
+url: https://zenodo.org/records/25102761
+license: Apache-2.0
