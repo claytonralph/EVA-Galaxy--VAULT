@@ -4,7 +4,21 @@
 
 **VTM Labs | Dr. Ralph Clayton**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25102761.svg)](https://doi.org/10.5281/zenodo.25102761) · [Official 2.0 release](https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/tag/v2.0.0) · [Scientific publication](https://zenodo.org/records/25102761)
+
 VAULT is an offline encrypted archive and identity-management application. Features include PERSONAL, QUANTUM and FORTRESS protection, private identities, archive exchange, contact trust and local revocation, key rotation and passphrase rewrap, compression, size padding, authenticated listing, extraction and recovery. The modern desktop includes an OS-backed password generator. Windows x64, Linux x64, macOS Intel and Apple Silicon distributions and Go/Python SDKs are supplied.
+
+## Scientific publication and citation
+
+The VAULT 2.0 scientific white paper and complete software archive were published on Zenodo on 11 December 2026.
+
+- [Read the white paper and access the scientific software deposit](https://zenodo.org/records/25102761)
+- Version 2.0 DOI: [10.5281/zenodo.25102761](https://doi.org/10.5281/zenodo.25102761)
+- All-versions DOI: [10.5281/zenodo.25102760](https://doi.org/10.5281/zenodo.25102760)
+
+**Suggested citation:** Clayton, R. (2026). *EVA-GALAXY VAULT 2.0: Hybrid Post-Quantum Cryptography, Authenticated Encryption and Secure Archive Architecture | Scientific White Paper and Complete Open-Source Software Release* (Version 2.0). VTM Labs. Zenodo. https://doi.org/10.5281/zenodo.25102761
+
+Machine-readable citation metadata: [CITATION.cff](CITATION.cff).
 
 ## Qualification
 
