@@ -19,7 +19,7 @@ func TestRoundtrip(t *testing.T) {
 	if _, e := New(bin, false); e == nil {
 		t.Fatal("missing acknowledgement accepted")
 	}
-	c, e := New(bin, true)
+	c, e := New(bin)
 	if e != nil {
 		t.Fatal(e)
 	}

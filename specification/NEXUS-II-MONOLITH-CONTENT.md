@@ -76,7 +76,7 @@ The Core is A1's canonical header (`CREDENTIAL-CORE-LAB-04.md`). NX2 differs fro
 |---|---|---|
 | format byte (offset 8) | `4` | `0xE5` (placeholder; final value allocated at review) |
 | `ChunkBytes` | 1048576 | 65536 (`C`) |
-| `ChunkCount` | ≤ 128 | exact `N`, 2 ≤ N ≤ 2^21 in the laboratory (the field allows 2^32−1) |
+| `ChunkCount` | ≤ 128 | exact `N`, 2 ≤ N ≤ 33 × 2^16 in the 2.0 capacity candidate (the field allows 2^32−1) |
 
 These are unchanged formulas:
 - `slotInfo`, `slotCtx`, `KS`, `Kenc`, `Tcom`, the wrap, `CoreFull` and `Commit`;
@@ -533,7 +533,7 @@ Callers MUST NOT branch on anything finer than these classes:
 
 - **Per key:** at most 65536 chunks of 4096 blocks, so about 2^28 AES blocks. The multi-user nonce-respecting GCM privacy advantage is about σ²/2^129, which is about 2^−73 per key.
 - **Integrity:** about q·(ℓ+1)/2^128 per forgery attempt, with ℓ = 2^12.
-- **Laboratory maximum:** 2^21 chunks means at most 33 keys per archive.
+- **2.0 capacity candidate maximum:** 33 × 2^16 chunks means at most 34 role/segment keys per archive. Per-key usage remains unchanged. The enlarged admission envelope requires independent review and full-size qualification.
 
 These are **conditional** arguments over the standard GCM analyses (McGrew–Viega; Bellare–Tackmann 2016; Luykx–Paterson). They are not a proof for this composition (PO-NX-1).
 

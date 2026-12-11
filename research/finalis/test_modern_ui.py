@@ -3,7 +3,7 @@ import os, tkinter as tk, unittest
 from desktop import FinalisApp
 class ModernUI(unittest.TestCase):
     def test_guidance_and_persistent_browsers(self):
-        root=tk.Tk(); app=FinalisApp(root,os.environ['FINALIS_BIN'])
+        root=tk.Tk(); app=FinalisApp(root,os.environ['FINALIS_BIN'],lab_fixtures=True)
         try:
             root.geometry('940x700'); root.update()
             self.assertIn('Configure',app.step_text.get())

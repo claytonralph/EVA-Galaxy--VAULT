@@ -1,0 +1,9 @@
+# Security and operating assumptions
+
+VAULT 2.0 is open-source software under Apache-2.0. NEMESIS II reported no critical or high-severity vulnerabilities and no demonstrated confidentiality or integrity compromise for archives made with correctly configured private credentials in its reviewed baseline. Medium and low findings remain. The public fixture route is disabled, new-password policy strengthened, and legacy private archive readability tested. SDKs stage a hash-verified executable copy.
+
+Use strong unique random passwords (at least 24 characters for new credentials), protect identities, independently verify contact fingerprints and keep separate backups. Offline password guessing remains possible. Compression can leak size information. Sender signatures identify the signing key, not immutable original authorship; a signer can replace signatures. Receipt deletion/replay, trust rollback, active same-account compromise, physical side channels and power-loss durability are not fully addressed. Recovery cannot replace lost credentials. Format identifiers and formal proof obligations remain open; the project intends to maintain readability of existing private archives.
+
+Actual Windows tests passed 50 GiB PERSONAL and 100 GiB FORTRESS, with exact restored SHA-256 equality, for the distributed Windows engine. 128 GiB is theoretical. Windows backend suites passed with skips; final graphical installer and current macOS builds have not been natively qualified. Packages are unsigned and macOS is not notarised. Dependency/advisory and redistribution review remains incomplete. Existing third-party notices are retained. SHA-256 manifests are not signatures.
+
+Report suspected vulnerabilities privately through the repository Security tab if private reporting is enabled, or contact the maintainer privately to establish a channel. Do not post credentials, private archives or exploit details publicly.

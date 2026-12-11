@@ -5,8 +5,8 @@ from eva_vault import Client, VaultError
 class SDK(unittest.TestCase):
     def test_roundtrip(self):
         engine=os.environ['VAULT_ENGINE']
-        with self.assertRaises(VaultError): Client(engine)
-        c=Client(engine,acknowledge_experimental=True)
+        with self.assertRaises(VaultError): Client(engine,acknowledge_experimental=False)
+        c=Client(engine)
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             def identity(name):

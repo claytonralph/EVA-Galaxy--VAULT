@@ -1,5 +1,4 @@
-// Package vault invokes the verified EVA-GALAXY VAULT 1.0 experimental engine.
-// Only public, non-confidential evaluation data is approved.
+// Package vault invokes the verified EVA-GALAXY VAULT 2.0 engine.
 package vault
 
 import (
@@ -17,13 +16,13 @@ import (
 	"strconv"
 )
 
-const Version = "0.1.0-experimental"
+const Version = "0.2.0"
 
 var hashes = map[string]string{
-	"windows/amd64": "b2c55ccce4d6e90ecfc64937f5f4af0846da1d4bfae9fc6e6fefe6e8bfcb0c93",
-	"linux/amd64":   "f9c21fee0c3380135fffddd61288a25fb43ff59e0d179527685464ebe3885833",
-	"darwin/amd64":  "fa1afcb4fd8b0d7127f9b1c3d95c9c3f9483e4d61820ba6faddd0c03841ce8df",
-	"darwin/arm64":  "9d340748ca239954d7d7747e8d5c3675acda228ab56b30ac41ce866587a41eb9",
+	"windows/amd64": "c9cd26167743f96ca49358b279ab7aba2f25411721ede21d77e4d1c8d01c3aab",
+	"linux/amd64":   "d12a16d2bac60ecce54506391ecabfabc0f5b9d8e47a90b200bb11945ac033a0",
+	"darwin/amd64":  "73d9a0187c75afe3893f129da2d604953396f50c28e90d4f7ba348340723e8df",
+	"darwin/arm64":  "5f3ae2638e9c8dc0137b9baee681fd7ffef3b9d869852e0f0019e2ed7eb1a824",
 }
 
 // Request is sent only through stdin. Never log this value; it contains secrets.
@@ -42,12 +41,13 @@ type Options struct {
 	Compress, Pad                            bool
 }
 
-// Client requires a trusted, stable local installation of the exact release executable.
+// Client requires a trusted local installation and a private, executable temporary directory.
+// Active compromise of the calling account or OS is outside this protection.
 type Client struct{ binary string }
 
-func New(binary string, acknowledgeExperimental bool) (*Client, error) {
-	if !acknowledgeExperimental {
-		return nil, errors.New("experimental public-data-only acknowledgement required")
+func New(binary string, consent ...bool) (*Client, error) {
+	if len(consent) > 1 || (len(consent) == 1 && !consent[0]) {
+		return nil, errors.New("engine use declined or invalid options")
 	}
 	p, e := filepath.Abs(binary)
 	if e != nil {
@@ -59,7 +59,9 @@ func New(binary string, acknowledgeExperimental bool) (*Client, error) {
 	}
 	return c, nil
 }
-func (c *Client) verify() error {
+
+// copyVerified hashes the exact bytes copied (or read if dst is nil).
+func (c *Client) copyVerified(dst io.Writer) error {
 	expected := hashes[runtime.GOOS+"/"+runtime.GOARCH]
 	if expected == "" {
 		return errors.New("unsupported platform")
@@ -70,14 +72,54 @@ func (c *Client) verify() error {
 	}
 	defer f.Close()
 	st, e := f.Stat()
-	if e != nil || !st.Mode().IsRegular() {
-		return errors.New("engine not a regular file")
+	if e != nil || !st.Mode().IsRegular() || st.Size() <= 0 || st.Size() > 64<<20 {
+		return errors.New("engine not a supported regular file")
 	}
 	h := sha256.New()
-	if _, e = io.Copy(h, f); e != nil || hex.EncodeToString(h.Sum(nil)) != expected {
+	var w io.Writer = h
+	if dst != nil {
+		w = io.MultiWriter(dst, h)
+	}
+	n, e := io.Copy(w, io.LimitReader(f, (64<<20)+1))
+	if e != nil || n != st.Size() || n > 64<<20 || hex.EncodeToString(h.Sum(nil)) != expected {
 		return errors.New("engine integrity verification failed")
 	}
 	return nil
+}
+func (c *Client) verify() error { return c.copyVerified(nil) }
+
+// Stage an exclusively created copy in a private temporary directory. The
+// original installation path is never executed after its hash is checked.
+// This mitigates substitution in that directory, not active same-account tampering.
+func (c *Client) stage() (string, func(), error) {
+	dir, e := os.MkdirTemp("", "eva-vault-engine-")
+	if e != nil {
+		return "", nil, errors.New("cannot create private engine workspace")
+	}
+	cleanup := func() { _ = os.RemoveAll(dir) }
+	name := "vault-engine"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	path := filepath.Join(dir, name)
+	f, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if e != nil {
+		cleanup()
+		return "", nil, errors.New("cannot stage engine")
+	}
+	e = c.copyVerified(f)
+	closeErr := f.Close()
+	if e != nil || closeErr != nil {
+		cleanup()
+		return "", nil, errors.New("staged engine integrity verification failed")
+	}
+	if runtime.GOOS != "windows" {
+		if e = os.Chmod(path, 0500); e != nil {
+			cleanup()
+			return "", nil, errors.New("cannot protect staged engine")
+		}
+	}
+	return path, cleanup, nil
 }
 func validPin(p string) bool { b, e := hex.DecodeString(p); return e == nil && len(b) == 32 }
 
@@ -89,9 +131,6 @@ func (c *Client) Run(ctx context.Context, op string, req Request, opts Options) 
 	case "identity-create", "identity-open", "contact-export", "contact-inspect", "exchange-create", "exchange-verify", "exchange-restore":
 	default:
 		return nil, errors.New("unsupported operation")
-	}
-	if e := c.verify(); e != nil {
-		return nil, e
 	}
 	args := []string{"-op", op, "-private-lab", "-private-stdin"}
 	needsIdentity := op == "identity-create" || op == "identity-open" || op == "contact-export" || op == "exchange-create" || (exchange && opts.Mode != "PERSONAL")
@@ -144,7 +183,12 @@ func (c *Client) Run(ctx context.Context, op string, req Request, opts Options) 
 		return nil, errors.New("invalid request")
 	}
 	defer clear(data)
-	cmd := exec.CommandContext(ctx, c.binary, args...)
+	engine, cleanup, e := c.stage()
+	if e != nil {
+		return nil, e
+	}
+	defer cleanup()
+	cmd := exec.CommandContext(ctx, engine, args...)
 	cmd.Stdin = bytes.NewReader(data)
 	out, e := cmd.Output()
 	if e != nil {

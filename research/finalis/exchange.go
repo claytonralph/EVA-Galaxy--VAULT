@@ -16,7 +16,6 @@ import (
 	"path/filepath"
 
 	"github.com/claytonralph/Eva-Galaxy-Vault/internal/credential"
-	"github.com/claytonralph/Eva-Galaxy-Vault/internal/labidentity"
 	nx "github.com/claytonralph/Eva-Galaxy-Vault/research/nexus2"
 )
 
@@ -24,6 +23,15 @@ import (
 // A separately obtained role-specific SHA-256 pin is required on every use.
 const contactSchema = "EVAF-PUBLIC-CONTACT-LAB-1"
 const contactLimit = 8192
+
+// SHA-256 fingerprints from the frozen 1.0 public synthetic catalogue.
+// Keep refusing these keys even when the fixture workflow is not compiled in.
+var publicFixturePins = [...]string{
+	"2fb76d623f034c8b95c665f7164b55b9b801ff7c52032f0254173a7a876605c3",
+	"4925023e614e7a3d550c8152e093bba0ad8328c777dc17e39e64e264a867775d",
+	"24814825308291401fd3d516ad38cf8d86b986360146e21ef00aeb3fd3ec5db4",
+	"e306fcde0fbc47558627c6697294f1584be19a0a3f48e46eeb6780af1dfa3814",
+}
 
 var errContact = errors.New("public laboratory contact or independently confirmed fingerprint refused")
 
@@ -48,12 +56,8 @@ func (c contact) validate() (identityInfo, error) {
 		return i, errContact
 	}
 	i = identityInfo{fingerprint(c.Recipient), fingerprint(c.Sender)}
-	fixtures, e := labidentity.PublicCatalogue()
-	if e != nil {
-		return identityInfo{}, e
-	}
-	for _, f := range fixtures.Identities {
-		if f.Fingerprint == i.RecipientPin || f.Fingerprint == i.SenderPin {
+	for _, pin := range publicFixturePins {
+		if pin == i.RecipientPin || pin == i.SenderPin {
 			return identityInfo{}, errContact
 		}
 	}
@@ -162,6 +166,11 @@ func exchangeCreate(ctx context.Context, parent string, c config, paths []string
 		return r, e
 	}
 	defer clear(p)
+	if m != credential.Quantum {
+		if e := validateNewPassword(p); e != nil {
+			return r, e
+		}
+	}
 	a := credential.Factors{Password: p}
 	if m != credential.Personal {
 		card, info, e := exchangeContact(q, "recipient", c.rpin)

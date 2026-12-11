@@ -1,7 +1,7 @@
 //go:build go1.27 && nx2portable && finalis_lab
 
-// FINALIS is a separate public-data application integration harness, not a
-// shipped VAULT command. Public fixture and private laboratory paths are distinct.
+// FINALIS implements the VAULT 1.0 Experimental desktop engine.
+// Public fixture operations require a separate, explicit laboratory build.
 package main
 
 import (
@@ -126,6 +126,9 @@ func (c config) keys() (credential.Mode, credential.Factors, credential.Factors,
 	}
 	if c.privateLab {
 		return c.privateKeys(mode)
+	}
+	if !publicFixturesEnabled {
+		return mode, a, b, nil, errors.New("public test credentials disabled in this build")
 	}
 	if mode != credential.Quantum {
 		p, e := credential.PreparePassword([]byte(publicPassword))
@@ -344,6 +347,11 @@ func create(ctx context.Context, parent string, c config, paths []string) (r rep
 	}
 	defer clear(a.Password)
 	defer clear(b.Password)
+	if c.privateLab && m != credential.Quantum {
+		if e := validateNewPassword(a.Password); e != nil {
+			return r, e
+		}
+	}
 	if !filepath.IsAbs(parent) || filepath.Clean(parent) != parent {
 		return r, errors.New("choose an absolute trusted workspace parent")
 	}
@@ -555,6 +563,12 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	enc := json.NewEncoder(os.Stdout)
+	if !publicFixturesEnabled && (*op == "identities" || strings.HasPrefix(*op, "recovery-") || ((!c.privateLab || !*privateStdin) && (*op == "create" || *op == "verify" || *op == "restore"))) {
+		r := result(*op, *dir, c)
+		r.Error = "public test operations disabled in this build"
+		_ = enc.Encode(r)
+		os.Exit(1)
+	}
 	if *op == "identities" {
 		v, e := labidentity.PublicCatalogue()
 		if e != nil {

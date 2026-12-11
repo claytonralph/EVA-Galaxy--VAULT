@@ -17,3 +17,8 @@
 | Public release | Not published; separate public VAULT repository must be approved |
 
 See QUALIFICATION.md for evidence scope. Retain all constitution and specification gates. No stable or confidential-use release without the required independent approvals. Do not modify claytonralph/Eva-Galaxy or change the visibility of the private VAULT engineering repository. Do not publish private history or private native logs. An experimental label is not a waiver of applicable public-distribution gates.
+
+
+## Latest scope and evidence update
+
+Private-identity desktop revision supersedes the earlier GUI candidate. Linux 9/9; Windows/macOS UI confirmation still outstanding. Physical Windows 50 GB PERSONAL passed; other physical large-file gates are not closed. Existing public source repository is EVA-Galaxy--VAULT; no binary release has been authorised here. Designed capacity remains 128 GiB. All mandatory independent security and redistribution gates remain in force.

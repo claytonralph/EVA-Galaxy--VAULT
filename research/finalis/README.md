@@ -1,6 +1,10 @@
+# Historical engine development notes
+
+For the active VAULT 2.0 release, see [the project README](../../README.md), [build guide](../../BUILD.md), and [security guidance](../../SECURITY.md). The following original engineering notes are retained for research traceability and do not describe the current release status.
+
 # EVA-GALAXY VAULT | FINALIS integrated application laboratory
 
-This standalone desktop integration harness is not a shipped VAULT command, a production beta or a new format. Build with the authenticated Go 1.27.4 SDK using `CGO_ENABLED=0 go build -mod=readonly -trimpath -tags 'nx2portable finalis_lab' -o finalis-lab ./research/finalis`. The default shipped command dependency graphs remain unchanged.
+This is the VAULT 1.0 Experimental desktop engine source, not a stable production release or a new format. Public test operations require the additional `finalis_public_fixtures` build tag, which must never be used for consumer distributions. Build with the authenticated Go 1.27.4 SDK using `CGO_ENABLED=0 go build -mod=readonly -trimpath -tags 'nx2portable finalis_lab' -o finalis-lab ./research/finalis`. The default shipped command dependency graphs remain unchanged.
 
 ## Run the application
 

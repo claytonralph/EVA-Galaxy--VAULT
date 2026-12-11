@@ -11,6 +11,7 @@ import (
 	"errors"
 	"io"
 	"path/filepath"
+	"strings"
 
 	"github.com/claytonralph/Eva-Galaxy-Vault/internal/credential"
 	nx "github.com/claytonralph/Eva-Galaxy-Vault/research/nexus2"
@@ -76,6 +77,50 @@ func identityPassword(raw string) ([]byte, error) {
 	}
 	return p, nil
 }
+
+// Creation-only policy. Existing 1.0 credentials keep their original decoding
+// rules. A length/known-pattern screen is not an entropy estimator.
+var errNewPassword = errors.New("new passphrase must contain at least 24 characters and must not be a known weak or repeated pattern; use a unique randomly generated secret")
+
+func validateNewPassword(p []byte) error {
+	runes := []rune(string(p))
+	if len(runes) < 24 {
+		return errNewPassword
+	}
+	lower := strings.ToLower(string(p))
+	for _, weak := range []string{"passwordpassword", "1234567890123456", "qwertyuiopasdfgh", "correcthorsebatterystaple", "finalis public demonstration password"} {
+		if strings.Contains(lower, weak) {
+			return errNewPassword
+		}
+	}
+	// Reject complete periodic strings, including partial final repetition.
+	for period := 1; period <= len(runes)/2; period++ {
+		repeated := true
+		for i := period; i < len(runes); i++ {
+			if runes[i] != runes[i%period] {
+				repeated = false
+				break
+			}
+		}
+		if repeated {
+			return errNewPassword
+		}
+	}
+	return nil
+}
+
+func newIdentityPassword(raw string) ([]byte, error) {
+	p, e := identityPassword(raw)
+	if e != nil {
+		return nil, e
+	}
+	if e = validateNewPassword(p); e != nil {
+		clear(p)
+		return nil, e
+	}
+	return p, nil
+}
+
 func validIdentityPath(path string) bool {
 	return filepath.IsAbs(path) && filepath.Clean(path) == path && filepath.Ext(path) == ".egvi"
 }
@@ -84,7 +129,7 @@ func createIdentity(req *privateRequest) (identityInfo, error) {
 	if req == nil || !validIdentityPath(req.IdentityFile) || req.Password != "" || len(req.Files) != 0 {
 		return info, errIdentity
 	}
-	p, e := identityPassword(req.Unlock)
+	p, e := newIdentityPassword(req.Unlock)
 	if e != nil {
 		return info, e
 	}
@@ -173,7 +218,7 @@ func changeIdentity(q *privateRequest, rotate bool) (identityInfo, error) {
 		return identityInfo{}, e
 	}
 	defer clear(p)
-	np, e := identityPassword(q.NewUnlock)
+	np, e := newIdentityPassword(q.NewUnlock)
 	if e != nil {
 		return identityInfo{}, e
 	}

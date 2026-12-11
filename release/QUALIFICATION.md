@@ -16,3 +16,6 @@ Linux: previous frozen RC4 full Go regression passed (20 packages); redesigned p
 ## Latest modernised UI revision
 
 The source snapshot supplied for this repository contains the subsequent presentation-only revision of `research/finalis/desktop.py`, its regression `research/finalis/test_modern_ui.py`, and the distribution update script. Packaged Linux GUI tests passed 8/8 (six workflow tests, one branding test and one modern UI test). All four packaged backend hashes were recorded as unchanged from the preceding release candidate; 3,582 packaged files were verified. The earlier Windows/macOS run qualifies the earlier UI, not this latest presentation layer. Fresh native UI confirmation remains outstanding. Physical Windows 50/100 GB tests are not accepted as complete until the returned evidence is examined. No raw private runner logs are included.
+
+
+Latest supplemental results: private-identity GUI 9/9 Linux; 50 GB PERSONAL Windows physical pass (4/4 matching SHA-256); QUANTUM final integrity result absent. Remaining large-file and current Windows/macOS GUI evidence pending. No changes to the backend.

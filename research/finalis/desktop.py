@@ -1,19 +1,47 @@
 #!/usr/bin/env python3
-"""Separate FINALIS desktop lab. Generated fixtures and explicitly public real files only."""
+"""EVA-GALAXY VAULT desktop application. Private identities by default."""
 import json
 import os
 from pathlib import Path
 import queue
+import secrets
 import subprocess
 import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog, font as tkfont
 
-# Presentation layer only. The RC4 backend and security checks are unchanged.
-BG='#0b1020'; PANEL='#131c31'; FIELD='#1b2944'; EDGE='#344467'
-FG='#edf5ff'; MUTED='#a5b6d3'; CYAN='#56dcff'; VIOLET='#a58bff'; WARNING='#ffd0a0'
+# Presentation layer. The qualified engine is distributed separately.
+BG='#0b1120'; PANEL='#111d30'; FIELD='#1a2a42'; EDGE='#304762'
+FG='#f3f7ff'; MUTED='#afc0d8'; CYAN='#67d9ef'; VIOLET='#a6b6ff'; WARNING='#ffd0a0'
+
+def generate_password():
+    """32 OS-CSPRNG bytes encoded as a 43-character URL-safe password."""
+    return secrets.token_urlsafe(32)
 
 class FinalisApp:
+    def password_generator(self):
+        dialog=tk.Toplevel(self.root);dialog.title('Generate strong password');dialog.configure(background=BG)
+        dialog.transient(self.root);dialog.resizable(False,False)
+        body=ttk.Frame(dialog,padding=20);body.pack(fill='both',expand=True)
+        ttk.Label(body,text='Password generator',style='Section.TLabel').pack(anchor='w')
+        ttk.Label(body,text='Generated locally. Save each password in your password manager.',style='Muted.TLabel',wraplength=460).pack(anchor='w',pady=(4,12))
+        value=tk.StringVar(master=dialog,value=generate_password());visible=tk.BooleanVar(master=dialog,value=False)
+        entry=ttk.Entry(body,textvariable=value,state='readonly',show='*',width=52);entry.pack(fill='x')
+        ttk.Checkbutton(body,text='Show password',variable=visible,command=lambda:entry.configure(show='' if visible.get() else '*')).pack(anchor='w',pady=6)
+        row=ttk.Frame(body);row.pack(fill='x')
+        def regenerate():
+            value.set(generate_password());visible.set(False);entry.configure(show='*')
+        def copy():
+            if not messagebox.askyesno('Copy password','Copy to the system clipboard? Clipboard history or other applications may retain it.',parent=dialog):return
+            self.root.clipboard_clear();self.root.clipboard_append(value.get())
+        def close():
+            value.set('');dialog.destroy()
+        self.icon_button(row,'Generate new',regenerate,'reset').pack(side='left')
+        self.icon_button(row,'Copy password',copy,'key',True).pack(side='left',padx=8)
+        self.icon_button(row,'Close',close).pack(side='right')
+        dialog.protocol('WM_DELETE_WINDOW',close);dialog.grab_set();dialog.focus_set()
+        return dialog
+
     def setup_style(self):
         root=self.root
         root.configure(background=BG)
@@ -30,7 +58,7 @@ class FinalisApp:
         style.configure('TLabel',background=BG,foreground=FG)
         style.configure('Muted.TLabel',foreground=MUTED)
         style.configure('Panel.TLabel',background=PANEL,foreground=FG)
-        style.configure('Brand.TLabel',font=(family,22,'bold'),foreground=FG)
+        style.configure('Brand.TLabel',font=(family,26,'bold'),foreground=FG)
         style.configure('Help.TLabel',foreground=MUTED,font=(family,10),padding=(0,3))
         style.configure('Status.TLabel',background=PANEL,foreground=CYAN,padding=(12,7),font=(family,10,'bold'))
         style.configure('Step.TLabel',background=PANEL,foreground=FG,padding=(12,8),font=(family,10,'bold'))
@@ -42,18 +70,18 @@ class FinalisApp:
         style.configure('Warning.TLabel',background='#302336',foreground=WARNING,padding=(10,5),font=(family,10,'bold'))
         style.configure('TLabelframe',background=BG,borderwidth=1,relief='solid',bordercolor=EDGE)
         style.configure('TLabelframe.Label',background=BG,foreground=CYAN,font=(family,10,'bold'))
-        style.configure('TButton',background=FIELD,foreground=FG,borderwidth=1,padding=(9,5),relief='flat',anchor='center')
+        style.configure('TButton',background=FIELD,foreground=FG,borderwidth=1,padding=(12,8),relief='flat',anchor='center')
         style.map('TButton',background=[('disabled','#141d31'),('pressed','#294472'),('active','#263b63')],foreground=[('disabled','#7183a3')],bordercolor=[('focus',CYAN),('active',VIOLET)])
-        style.configure('Primary.TButton',background='#4f3ab3',foreground='#ffffff',bordercolor='#856bf5',font=(family,10,'bold'))
-        style.map('Primary.TButton',background=[('disabled','#252641'),('pressed','#7056df'),('active','#674dd7')],foreground=[('disabled','#8a8ca9')],bordercolor=[('focus',CYAN)])
+        style.configure('Primary.TButton',background='#176b88',foreground='#ffffff',bordercolor='#67d9ef',font=(family,10,'bold'))
+        style.map('Primary.TButton',background=[('disabled','#252641'),('pressed','#215d79'),('active','#2386a0')],foreground=[('disabled','#8a8ca9')],bordercolor=[('focus',CYAN)])
         style.configure('TCheckbutton',background=BG,foreground=FG,indicatorbackground=FIELD,indicatorforeground=CYAN,padding=(1,4))
         style.map('TCheckbutton',background=[('active',BG)],foreground=[('disabled','#7183a3')],indicatorbackground=[('selected','#6250c5'),('disabled','#20283b')])
         style.configure('TCombobox',fieldbackground=FIELD,background=FIELD,foreground=FG,arrowcolor=CYAN,padding=4)
         style.map('TCombobox',fieldbackground=[('readonly',FIELD),('disabled','#141d31')],foreground=[('disabled','#7183a3'),('readonly',FG)],selectbackground=[('readonly',FIELD)],selectforeground=[('readonly',FG)])
         style.configure('TNotebook',background=BG,borderwidth=0,tabmargins=(0,0,0,0))
-        style.configure('TNotebook.Tab',background=FIELD,foreground=MUTED,padding=(16,7),borderwidth=0,font=(family,10,'bold'))
+        style.configure('TNotebook.Tab',background=FIELD,foreground=MUTED,padding=(23,11),borderwidth=0,font=(family,10,'bold'))
         style.map('TNotebook.Tab',expand=[('selected',(0,0,0,0))],background=[('selected','#24365d'),('active','#1d2d4e')],foreground=[('selected',CYAN),('active',FG)])
-        style.configure('Treeview',background=PANEL,fieldbackground=PANEL,foreground=FG,rowheight=29,borderwidth=0)
+        style.configure('Treeview',background=PANEL,fieldbackground=PANEL,foreground=FG,rowheight=32,borderwidth=0)
         style.configure('Treeview.Heading',background=FIELD,foreground=CYAN,font=(family,10,'bold'),relief='flat',padding=(8,5))
         style.map('Treeview',background=[('selected','#3d3979')],foreground=[('selected',FG)])
         style.map('Treeview.Heading',background=[('active','#263b63')])
@@ -74,6 +102,13 @@ class FinalisApp:
         options={'style':'Primary.TButton' if primary else 'TButton'}
         if icon:options.update(image=self.art[icon],compound='left')
         return ttk.Button(parent,text=text,command=command,**options)
+
+    def show_security_notice(self):
+        messagebox.showinfo('Security & About',
+            'EVA-GALAXY VAULT 2.0\nVTM Labs\n\n'
+            'Capacity: 50 GiB PERSONAL and 100 GiB FORTRESS passed on Windows. The 128 GiB logical limit is a design ceiling, not a physical test result.\n\n'
+            'Open-source release • Apache-2.0. Keep independent backups and your original identities.\n\n'
+            'See SECURITY.md for security guidance and known limitations.',parent=self.root)
 
     def scroll_tab(self,tabs):
         outer=ttk.Frame(tabs)
@@ -118,57 +153,68 @@ class FinalisApp:
         tree.configure(yscrollcommand=y.set,xscrollcommand=x.set)
         return tree
 
-    def __init__(self,root,binary):
+    def __init__(self,root,binary,*,lab_fixtures=False):
+        # Explicit test-only constructor option; the application entry point never enables it.
+        self.lab_fixtures=lab_fixtures;self.identities={}
         self.root=root; self.binary=Path(binary).resolve(); self.events=queue.Queue();self.busy=False;self.session=None;self.verified=False;self.proc=None
-        root.title('EVA-GALAXY VAULT 1.0 | Experimental');root.geometry('1200x880');root.minsize(940,700)
+        root.title('EVA-GALAXY VAULT 2.0');root.geometry('1200x880');root.minsize(940,700)
         self.setup_style()
         panel=ttk.Frame(root,padding=(22,12,22,10));panel.pack(fill='both',expand=True)
         header=ttk.Frame(panel);header.pack(fill='x',pady=(0,8))
         ttk.Label(header,image=self.art['vault-64']).pack(side='left',padx=(0,12))
         brand=ttk.Frame(header);brand.pack(side='left',fill='y')
-        ttk.Label(brand,text='VTM LABS  /  VERSION 1.0',style='Eyebrow.TLabel').pack(anchor='w')
+        ttk.Label(brand,text='VTM LABS  /  VERSION 2.0',style='Eyebrow.TLabel').pack(anchor='w')
         ttk.Label(brand,text='EVA-GALAXY VAULT',style='Brand.TLabel').pack(anchor='w')
         ttk.Label(brand,text='Archive protection • Identity management • Recovery',style='Muted.TLabel').pack(anchor='w')
         right=ttk.Frame(header);right.pack(side='right',anchor='n')
-        ttk.Label(right,text='EXPERIMENTAL',style='Version.TLabel').pack(anchor='e')
-        ttk.Label(right,text='Offline desktop edition',style='Muted.TLabel').pack(anchor='e')
-        ttk.Label(panel,text='PUBLIC DATA ONLY  |  Fixture keys are public. Never use confidential files.',style='Warning.TLabel').pack(fill='x',pady=(0,8))
+        ttk.Label(right,text='DESKTOP EDITION',style='Version.TLabel').pack(anchor='e')
+        ttk.Label(right,text='Local files • Three protection modes',style='Muted.TLabel').pack(anchor='e')
+        header_actions=ttk.Frame(right);header_actions.pack(anchor='e',pady=(5,0))
+        self.security_notice=self.icon_button(header_actions,'Security & About',self.show_security_notice,'shield');self.security_notice.pack(side='right')
+        self.password_tool=self.icon_button(header_actions,'Generate password',self.password_generator,'key');self.password_tool.pack(side='right',padx=(0,8))
+        if self.lab_fixtures:
+            ttk.Label(panel,text='PUBLIC DATA ONLY | Fixture credentials provide no confidentiality.',style='Warning.TLabel').pack(fill='x',pady=(0,8))
         footer=ttk.Frame(panel,style='Panel.TFrame');footer.pack(side='bottom',fill='x',pady=(8,0))
         self.activity=tk.StringVar(value='Ready')
         ttk.Label(footer,textvariable=self.activity,style='Status.TLabel').pack(side='left')
-        ttk.Label(footer,text='LOCAL PROCESSING  /  VTM LABS',style='Footer.TLabel').pack(side='right')
+        ttk.Label(footer,text='OFFLINE  •  ENCRYPTED ARCHIVES  •  VTM LABS',style='Footer.TLabel').pack(side='right')
         tabs=ttk.Notebook(panel);tabs.pack(fill='both',expand=True);self.tabs=tabs
         archive_page,archive_tab=self.scroll_tab(tabs);exchange_page,exchange_tab=self.scroll_tab(tabs);recovery_page,recovery_tab=self.scroll_tab(tabs)
-        tabs.add(archive_page,text='  Archives',image=self.art['archive'],compound='left');tabs.add(exchange_page,text='  Identity & exchange',image=self.art['exchange'],compound='left');tabs.add(recovery_page,text='  Recovery lab',image=self.art['shield'],compound='left');panel=archive_tab
+        tabs.add(archive_page,text='  Archives',image=self.art['archive'],compound='left');tabs.add(exchange_page,text='  Identity & exchange',image=self.art['exchange'],compound='left');tabs.add(recovery_page,text='  Recovery',image=self.art['shield'],compound='left');panel=archive_tab
         self.step_text=tk.StringVar(value='01  Configure protection   /   02  Create or open   /   03  Verify   /   04  Restore')
-        ttk.Label(panel,textvariable=self.step_text,style='Step.TLabel',wraplength=820).pack(fill='x',pady=(0,6))
+        intro=ttk.Frame(panel);intro.pack(fill='x',pady=(0,6))
+        ttk.Label(intro,text='Archive workspace',style='Section.TLabel').pack(side='left')
+        ttk.Label(intro,text='128 GiB design limit',style='Muted.TLabel').pack(side='right')
+        ttk.Label(panel,textvariable=self.step_text,style='Step.TLabel',wraplength=820).pack(fill='x',pady=(0,8))
         config=ttk.LabelFrame(panel,text=' 01  Protection & identity ',padding=10);config.pack(fill='x')
         for i in range(3):config.columnconfigure(i,weight=1)
-        self.mode=tk.StringVar(value='FORTRESS');self.recipient=tk.StringVar(value='recipient-alpha');self.sender=tk.StringVar(value='sender-alpha');self.compress=tk.BooleanVar(value=False);self.pad=tk.BooleanVar(value=True);self.confirm=tk.BooleanVar(value=False);self.pins=tk.StringVar();self.state=tk.StringVar(value='Ready. Choose protection and confirm fingerprints.')
+        self.mode=tk.StringVar(value='FORTRESS');self.recipient=tk.StringVar(value='recipient-alpha' if self.lab_fixtures else '');self.sender=tk.StringVar(value='sender-alpha' if self.lab_fixtures else '');self.compress=tk.BooleanVar(value=False);self.pad=tk.BooleanVar(value=True);self.confirm=tk.BooleanVar(value=False);self.pins=tk.StringVar();self.state=tk.StringVar(value='Ready. Create or unlock your identity.')
         for i,text in enumerate(('Protection mode','Recipient identity','Trusted sender')):ttk.Label(config,text=text,style='Muted.TLabel').grid(row=0,column=i,sticky='w',pady=(0,3))
         self.modes=ttk.Combobox(config,state='readonly',values=('PERSONAL','QUANTUM','FORTRESS'),textvariable=self.mode,width=15);self.modes.grid(row=1,column=0,sticky='ew',padx=(0,12))
-        self.recipients=ttk.Combobox(config,state='readonly',values=('recipient-alpha','recipient-beta'),textvariable=self.recipient,width=20);self.recipients.grid(row=1,column=1,sticky='ew',padx=(0,12))
-        self.senders=ttk.Combobox(config,state='readonly',values=('sender-alpha','sender-beta'),textvariable=self.sender,width=20);self.senders.grid(row=1,column=2,sticky='ew')
+        self.recipients=ttk.Combobox(config,state='readonly',values=('recipient-alpha','recipient-beta') if self.lab_fixtures else (),textvariable=self.recipient,width=20);self.recipients.grid(row=1,column=1,sticky='ew',padx=(0,12))
+        self.senders=ttk.Combobox(config,state='readonly',values=('sender-alpha','sender-beta') if self.lab_fixtures else (),textvariable=self.sender,width=20);self.senders.grid(row=1,column=2,sticky='ew')
         self.mode_help=tk.StringVar()
         ttk.Label(config,textvariable=self.mode_help,style='Help.TLabel',wraplength=820).grid(row=2,column=0,columnspan=3,sticky='w')
-        self.codec=ttk.Checkbutton(config,text='Zstandard (size leakage)',variable=self.compress);self.codec.grid(row=3,column=0,sticky='w',pady=5);self.padding=ttk.Checkbutton(config,text='Size padding',variable=self.pad);self.padding.grid(row=3,column=1,sticky='w');self.confirmbox=ttk.Checkbutton(config,text='Confirm fingerprints',variable=self.confirm);self.confirmbox.grid(row=3,column=2,sticky='w')
+        self.codec=ttk.Checkbutton(config,text='Compress (Zstandard)',variable=self.compress);self.codec.grid(row=3,column=0,sticky='w',pady=5);self.padding=ttk.Checkbutton(config,text='Size padding',variable=self.pad);self.padding.grid(row=3,column=1,sticky='w');self.confirmbox=ttk.Checkbutton(config,text='Confirm fingerprints',variable=self.confirm);self.confirmbox.grid(row=3,column=2,sticky='w')
         ttk.Label(config,textvariable=self.pins,wraplength=820,justify='left',style='Fingerprint.TLabel').grid(row=4,column=0,columnspan=3,sticky='w',pady=(0,3))
-        self.private_identity=None;self.private_path=None;self.identity_status=tk.StringVar(value='Public fixture identities active.')
+        self.private_identity=None;self.private_path=None;self.identity_status=tk.StringVar(value='Public fixture identities active.' if self.lab_fixtures else 'Create your own identity or unlock an existing identity to begin.')
         ir=ttk.Frame(config);ir.grid(row=5,column=0,columnspan=3,sticky='ew')
-        self.key_create=self.icon_button(ir,'Create private identity…',lambda:self.choose_identity(True),'add');self.key_open=self.icon_button(ir,'Unlock private identity…',lambda:self.choose_identity(False),'key');self.key_clear=self.icon_button(ir,'Use public fixtures',self.clear_identity)
+        self.key_create=self.icon_button(ir,'Create private identity…',lambda:self.choose_identity(True),'add');self.key_open=self.icon_button(ir,'Unlock private identity…',lambda:self.choose_identity(False),'key');self.key_clear=self.icon_button(ir,'Use public fixtures' if self.lab_fixtures else 'Lock identity',self.clear_identity)
         for b in (self.key_create,self.key_open,self.key_clear):b.pack(side='left',padx=(0,8))
         ttk.Label(config,textvariable=self.identity_status,wraplength=820,style='Muted.TLabel').grid(row=6,column=0,columnspan=3,sticky='w',pady=(4,0))
         self.controls=(self.modes,self.recipients,self.senders,self.codec,self.padding,self.confirmbox)
         actions=ttk.LabelFrame(panel,text=' 02  Archive operations ',padding=6);actions.pack(fill='x',pady=(8,5))
-        self.create=self.icon_button(actions,'Create sample…',self.create_archive,'add');self.import_files=self.icon_button(actions,'Add public files…',self.create_from_files,'add',True);self.reopen=self.icon_button(actions,'Open session…',self.open_session,'open');self.verify=self.icon_button(actions,'Verify & browse',lambda:self.start('verify'),'check');self.restore=self.icon_button(actions,'Restore files',lambda:self.start('restore'),'extract');self.reset=self.icon_button(actions,'New session',self.new_session,'reset')
+        self.create=self.icon_button(actions,'Create sample…',self.create_archive,'add');self.import_files=self.icon_button(actions,'Create archive…',self.create_from_files,'add',True);self.reopen=self.icon_button(actions,'Open archive…',self.open_session,'open');self.verify=self.icon_button(actions,'Verify archive',lambda:self.start('verify'),'check');self.restore=self.icon_button(actions,'Extract files',lambda:self.start('restore'),'extract');self.reset=self.icon_button(actions,'Close archive',self.new_session,'reset')
         for i,b in enumerate((self.create,self.import_files,self.reopen,self.verify,self.restore,self.reset)):
             actions.columnconfigure(i,weight=1,uniform='action');b.grid(row=0,column=i,sticky='ew',padx=3,pady=2)
+        if not self.lab_fixtures:self.create.grid_remove();actions.columnconfigure(0,weight=0,uniform='')
         self.progress=ttk.Progressbar(actions,mode='determinate',value=0);self.progress.grid(row=1,column=0,columnspan=6,sticky='ew',padx=3,pady=(4,0))
         self.location=tk.StringVar(value='No archive created.');ttk.Label(panel,textvariable=self.location,wraplength=850,style='Muted.TLabel').pack(anchor='w',pady=(0,5))
         ttk.Label(panel,textvariable=self.state,wraplength=850,foreground=CYAN).pack(anchor='w',pady=(0,4))
+        ttk.Label(panel,text='Compression may reveal information about data size. Keep original identities and independent backups.',style='Help.TLabel',wraplength=850).pack(anchor='w',pady=(0,4))
         browser=ttk.LabelFrame(archive_page,text=' 03  Authenticated contents | verification required ',padding=6);browser.grid(row=2,column=0,columnspan=2,sticky='ew',padx=4,pady=(6,4))
         self.tree=self.table(browser,'Archive path')
-        self.recovery=None;self.legacy_recovery_supported=os.name!='nt';self.recovery_state=tk.StringVar(value='No recovery workspace selected.' if self.legacy_recovery_supported else 'Legacy synthetic recovery demo is unavailable on Windows. Use Identity & exchange for NX2 recovery.')
+        self.recovery=None;self.legacy_recovery_supported=self.lab_fixtures and os.name!='nt';self.recovery_state=tk.StringVar(value='No recovery workspace selected.' if self.legacy_recovery_supported else 'Choose an archive recovery operation.')
         ttk.Label(recovery_tab,text='Recovery workspace',style='Section.TLabel').pack(anchor='w')
         ttk.Label(recovery_tab,text='Separate synthetic recovery fixture, not NX2 operational recovery. A simulated interruption leaves published files and a pending receipt. Verify and reconcile accounting only after confirming exclusive control.',wraplength=850,justify='left',style='Muted.TLabel').pack(anchor='w',pady=12)
         recactions=ttk.Frame(recovery_tab);recactions.pack(fill='x');self.rec_create=self.icon_button(recactions,'Create public fixture…',lambda:self.recovery_choose('recovery-create'),'add');self.rec_interrupt=self.icon_button(recactions,'Simulate interruption…',lambda:self.recovery_choose('recovery-interrupt'));self.rec_inspect=self.icon_button(recactions,'Inspect recovery…',lambda:self.recovery_choose('recovery-inspect'),'open');self.rec_reconcile=self.icon_button(recactions,'Verify & reconcile',self.reconcile,'check',True)
@@ -176,15 +222,30 @@ class FinalisApp:
         ttk.Label(recovery_tab,text='Recovery report',style='Section.TLabel').pack(anchor='w',pady=(16,0))
         ttk.Label(recovery_tab,textvariable=self.recovery_state,wraplength=850,justify='left',foreground=CYAN).pack(anchor='w',pady=18)
         self.setup_exchange(exchange_tab,exchange_page)
-        ids=self.call('identities',[]);self.identities={i['id']:i['fingerprint'] for i in ids['identities']};assert ids['synthetic_only'] is True and ids['production_ready'] is False
+        self.recovery_buttons=[]
+        if self.lab_fixtures:
+            ids=self.call('identities',[]);self.identities={i['id']:i['fingerprint'] for i in ids['identities']};assert ids['synthetic_only'] is True and ids['production_ready'] is False
+        else:
+            for widget in recovery_tab.winfo_children():widget.pack_forget()
+            ttk.Label(recovery_tab,text='Archive recovery',style='Section.TLabel').pack(anchor='w')
+            ttk.Label(recovery_tab,text='Inspect or recover interrupted archive operations. Keep all original files and identities. Recovery verifies existing data; it cannot recover lost credentials.',wraplength=850,style='Muted.TLabel').pack(anchor='w',pady=12)
+            for label,op in (('Inspect interrupted extraction…','exchange-recovery-status'),('Verify and reconcile extraction…','exchange-reconcile'),('Inspect interrupted creation…','exchange-creation-status'),('Verify and recover archive…','exchange-recover-create')):
+                b=self.icon_button(recovery_tab,label,lambda op=op:self.recovery_operation(op),'shield');b.pack(fill='x',pady=4);self.recovery_buttons.append(b)
+            ttk.Label(recovery_tab,textvariable=self.exchange_state,wraplength=850,justify='left',foreground=CYAN).pack(anchor='w',pady=12)
         for var in (self.mode,self.recipient,self.sender,self.compress,self.pad):var.trace_add('write',self.changed)
         self.confirm.trace_add('write',lambda *_:self.refresh());self.changed();root.protocol('WM_DELETE_WINDOW',self.close);self.poll_id=root.after(50,self.poll)
+    def recovery_operation(self,op):
+        self.exchange_mode.set(self.mode.get());self.exchange_choose(op)
     def call(self,op,args,selected=(),private=None):
+        if not self.lab_fixtures:
+            if op=='identities' or op.startswith('recovery-'):raise ValueError('Test-only operation is disabled')
+            if op in ('create','verify','restore') and ('-private-lab' not in args or private is None or not private.get('identity_file')):raise ValueError('Your own identity is required')
+            if op=='create' and not selected:raise ValueError('Select files to create an archive')
         if private is not None:
             request=dict(private,files=[os.path.abspath(p) for p in selected]);extra=['-private-stdin'];payload=json.dumps(request)
         else:extra=['-public-files-stdin'] if selected else [];payload=json.dumps([os.path.abspath(p) for p in selected]) if selected else None
         p=subprocess.run([str(self.binary),'-op',op,*args,*extra],input=payload,capture_output=True,encoding="utf-8",timeout=None if op in ('create','verify','restore','exchange-create','exchange-verify','exchange-restore','exchange-reconcile','exchange-recover-create') else 180,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));r=json.loads(p.stdout)
-        if r.get('production_ready') is not False or (r.get('synthetic_only') is not True if op=='identities' else r.get('lab_only') is not True):raise ValueError('Unsafe or invalid laboratory report')
+        if r.get('production_ready') is not False or (r.get('synthetic_only') is not True if op=='identities' else r.get('lab_only') is not True):raise ValueError('Invalid engine report')
         if op not in ('identities','describe') and r.get('public_import') is not ('-public-import' in args):raise ValueError('Mismatched public input profile')
         if op not in ('identities','describe') and r.get('private_lab') is not ('-private-lab' in args):raise ValueError('Mismatched credential profile')
         if op!='identities' and r.get('operation')!=op:raise ValueError('Mismatched backend operation')
@@ -192,7 +253,7 @@ class FinalisApp:
         return r
     def setup_exchange(self,tab,page):
         ttk.Label(tab,text='Identity & archive exchange',style='Section.TLabel').pack(anchor='w')
-        ttk.Label(tab,text='PUBLIC DATA ONLY. Public contacts are not certificates. Confirm full role fingerprints independently of the card or archive. Saved trust is local only; no global revocation or replay protection.',wraplength=850,justify='left',style='Muted.TLabel').pack(anchor='w',pady=(3,5))
+        ttk.Label(tab,text='Confirm contact fingerprints independently. Saved trust is local only; no global revocation or replay protection.',wraplength=850,justify='left',style='Muted.TLabel').pack(anchor='w',pady=(3,5))
         top=ttk.Frame(tab);top.pack(fill='x');self.exchange_mode=tk.StringVar(value='FORTRESS');self.exchange_compress=tk.BooleanVar(value=False);self.exchange_pad=tk.BooleanVar(value=True)
         ttk.Label(top,text='Expected mode:').pack(side='left');ttk.Combobox(top,state='readonly',textvariable=self.exchange_mode,values=('PERSONAL','QUANTUM','FORTRESS'),width=15).pack(side='left',padx=8)
         ttk.Checkbutton(top,text='Compression (size leakage)',variable=self.exchange_compress).pack(side='left',padx=6);ttk.Checkbutton(top,text='Padding',variable=self.exchange_pad).pack(side='left',padx=6)
@@ -218,12 +279,12 @@ class FinalisApp:
         if self.busy:return
         req={'identity_file':'','unlock':'','password':'','contact_file':'','archive_file':''};args=['-private-lab'];selected=();m=self.exchange_mode.get();create=op=='exchange-create';opening=op in ('exchange-verify','exchange-restore','exchange-reconcile','exchange-recover-create')
         if op in ('exchange-recovery-status','exchange-creation-status'):
-            parent=filedialog.askdirectory(title='Choose existing VAULT-FINALIS-LAB workspace')
+            parent=filedialog.askdirectory(title='Choose existing VAULT workspace')
             if not parent:return
             args=['-workspace',os.path.abspath(parent)];req=None
         def choose_card():return filedialog.askopenfilename(title='Choose public contact card',filetypes=[('VAULT public contact','*.egvc')])
         if create or opening:
-            if not messagebox.askyesno('Public data only','This experimental application is not approved for confidential data. Use only public files and trusted private laboratory folders. Continue?'):return
+            if self.lab_fixtures and not messagebox.askyesno('Test credentials','Use generated or non-confidential test files only. Continue?'):return
             args+=['-public-import','-mode',m]
         if op in ('contact-export','identity-rewrap','identity-rotate') or create or (opening and m!='PERSONAL'):
             path=filedialog.askopenfilename(title='Choose YOUR encrypted identity',filetypes=[('VAULT identity','*.egvi')]);
@@ -234,7 +295,7 @@ class FinalisApp:
             if op=='identity-rotate' and not messagebox.askyesno('Rotate identity keys','Create a distinct new identity? Keep your original identity to open old archives. Share the new public contact and independently confirm its pins; saved contacts are not automatically revoked or updated.'):return
             path=filedialog.asksaveasfilename(title='Save new encrypted copy (original unchanged)',defaultextension='.egvi',filetypes=[('VAULT identity','*.egvi')])
             if not path:return
-            new=simpledialog.askstring('New passphrase','Enter a new distinct identity passphrase (at least 16 characters)',show='*',parent=self.root)
+            new=simpledialog.askstring('New passphrase','Enter a unique randomly generated identity passphrase (at least 24 characters)',show='*',parent=self.root)
             if not new or simpledialog.askstring('Confirm passphrase','Repeat new identity passphrase',show='*',parent=self.root)!=new:return
             req.update(new_identity_file=os.path.abspath(path),new_unlock=new)
         if op in ('contact-trust','contact-trusted','contact-revoke'):
@@ -273,15 +334,15 @@ class FinalisApp:
                 if not pin:return
                 args+=['-recipient-pin',pin.strip().lower()]
             if m!='QUANTUM':
-                req['password']=simpledialog.askstring('Archive password','Archive password (at least 16 characters, different from identity unlock)',show='*',parent=self.root)
+                req['password']=simpledialog.askstring('Archive password','New archive password (at least 24 characters, randomly generated, different from identity unlock)' if create else 'Existing archive password',show='*',parent=self.root)
                 if not req['password']:return
                 if create and simpledialog.askstring('Confirm archive password','Repeat archive password',show='*',parent=self.root)!=req['password']:return
             if create:
-                selected=filedialog.askopenfilenames(title='Choose non-confidential public files');
+                selected=filedialog.askopenfilenames(title='Select files for your archive');
                 if not selected:return
                 args+=['-compress='+str(self.exchange_compress.get()).lower(),'-pad='+str(self.exchange_pad.get()).lower()]
             elif op!='exchange-recover-create':
-                path=filedialog.askopenfilename(title='Choose any NX2 laboratory archive',filetypes=[('VAULT archive','*.egvx')]);
+                path=filedialog.askopenfilename(title='Choose encrypted VAULT archive',filetypes=[('VAULT archive','*.egvx')]);
                 if not path:return
                 req['archive_file']=os.path.abspath(path)
             if create or op in ('exchange-restore','exchange-reconcile'):
@@ -292,7 +353,7 @@ class FinalisApp:
                     try:rec=self.call('exchange-recovery-status',['-workspace',os.path.abspath(parent)])['recovery']
                     except Exception as e:self.exchange_state.set('Recovery inspection refused: '+str(e));return
                     if rec.get('state')!='published_pending_verification':self.exchange_state.set('No prepared published transaction eligible for reconciliation. Preserve all files.');return
-                    if not messagebox.askyesno('Explicit owner confirmation','Confirm exclusive control of this private local laboratory workspace. The archive and published tree will be verified again. No files will be deleted. Continue?'):return
+                    if not messagebox.askyesno('Explicit owner confirmation','Confirm exclusive control of this private local workspace. The archive and published tree will be verified again. No files will be deleted. Continue?'):return
                     args+=['-recovery-id',rec['id'],'-owner-confirmed']
         if op=='exchange-recover-create':
             parent=filedialog.askdirectory(title='Choose existing interrupted creation workspace')
@@ -312,71 +373,83 @@ class FinalisApp:
         threading.Thread(target=worker,daemon=True).start()
     def choose_identity(self,create):
         if self.busy or self.session:return
-        path=(filedialog.asksaveasfilename(title='Create encrypted laboratory identity',defaultextension='.egvi',filetypes=[('VAULT identity','*.egvi')]) if create else filedialog.askopenfilename(title='Open encrypted laboratory identity',filetypes=[('VAULT identity','*.egvi')]))
+        path=(filedialog.asksaveasfilename(title='Create your encrypted identity',defaultextension='.egvi',filetypes=[('VAULT identity','*.egvi')]) if create else filedialog.askopenfilename(title='Unlock your encrypted identity',filetypes=[('VAULT identity','*.egvi')]))
         if not path:return
-        unlock=simpledialog.askstring('Identity unlock','Identity passphrase (at least 16 characters). Keep it safe; there is no recovery.',show='*',parent=self.root)
+        unlock=simpledialog.askstring('Identity unlock','New identity passphrase (at least 24 characters, randomly generated). Keep it safe; there is no recovery.' if create else 'Existing identity passphrase. Keep it safe; there is no recovery.',show='*',parent=self.root)
         if unlock is None:return
         if create and simpledialog.askstring('Confirm passphrase','Repeat identity passphrase',show='*',parent=self.root)!=unlock:return
         path=os.path.abspath(path)
         try:
             r=self.call('identity-create' if create else 'identity-open',['-private-lab'],private={'identity_file':path,'unlock':unlock,'password':''});info=r['identity']
             if any(len(info[k])!=64 or any(c not in '0123456789abcdef' for c in info[k]) for k in ('sender_pin','recipient_pin')):raise ValueError('Invalid fingerprints')
-            self.private_identity=info;self.private_path=path;self.identities.update({'private-sender':info['sender_pin'],'private-recipient':info['recipient_pin']});self.senders.configure(values=('private-sender',));self.recipients.configure(values=('private-recipient',));self.sender.set('private-sender');self.recipient.set('private-recipient');self.identity_status.set('Private laboratory identity selected. Unlock is required for every operation.');self.changed()
+            self.private_identity=info;self.private_path=path;self.identities.update({'private-sender':info['sender_pin'],'private-recipient':info['recipient_pin']});self.senders.configure(values=('private-sender',));self.recipients.configure(values=('private-recipient',));self.sender.set('private-sender');self.recipient.set('private-recipient');self.identity_status.set('Your identity is selected. Unlock is required for each operation.');self.changed()
         except Exception as e:self.identity_status.set('Identity refused: '+str(e))
     def clear_identity(self):
         if self.busy or self.session:return
-        self.private_identity=None;self.private_path=None;self.senders.configure(values=('sender-alpha','sender-beta'));self.recipients.configure(values=('recipient-alpha','recipient-beta'));self.sender.set('sender-alpha');self.recipient.set('recipient-alpha');self.identity_status.set('Public fixture identities active.');self.changed()
+        self.private_identity=None;self.private_path=None
+        if self.lab_fixtures:
+            self.senders.configure(values=('sender-alpha','sender-beta'));self.recipients.configure(values=('recipient-alpha','recipient-beta'));self.sender.set('sender-alpha');self.recipient.set('recipient-alpha');self.identity_status.set('Public fixture identities active.')
+        else:
+            self.identities.clear();self.senders.configure(values=());self.recipients.configure(values=());self.sender.set('');self.recipient.set('');self.identity_status.set('Identity locked. Create or unlock your identity.')
+        self.changed()
     def credentials(self,op):
         unlock=simpledialog.askstring('Identity unlock','Unlock selected identity',show='*',parent=self.root)
         if unlock is None:return None
         password=''
         if self.mode.get()!='QUANTUM':
-            password=simpledialog.askstring('Archive passphrase','Unique random archive passphrase (at least 16 characters, different from identity unlock; offline guesses possible)',show='*',parent=self.root)
+            password=simpledialog.askstring('Archive passphrase','Unique random archive passphrase (at least 24 characters, different from identity unlock; offline guesses possible)' if op=='create' else 'Existing archive passphrase',show='*',parent=self.root)
             if password is None:return None
             if op=='create' and simpledialog.askstring('Confirm archive passphrase','Repeat archive passphrase',show='*',parent=self.root)!=password:return None
         return {'identity_file':self.private_path,'unlock':unlock,'password':password}
     def changed(self,*_):
+        if not self.lab_fixtures and not self.private_identity:
+            self.confirm.set(False);self.pins.set('No identity selected. Your keys are generated locally.');self.refresh();return
         self.confirm.set(False);m=self.mode.get();rp=self.identities.get(self.recipient.get(),'');sp=self.identities.get(self.sender.get(),'');self.pins.set((('Private archive password' if self.private_identity else 'Public password')+(' + recipient key required' if m=='FORTRESS' else ' required') if m!='QUANTUM' else 'Recipient key required')+'\nSender: '+sp+('' if m=='PERSONAL' else '\nRecipient: '+rp));self.refresh()
     def refresh(self):
         locked=self.busy or self.session is not None
         for b in (self.key_create,self.key_open,self.key_clear):b.configure(state='disabled' if locked else 'normal')
         for c in self.controls:c.configure(state='disabled' if locked else ('readonly' if c in (self.modes,self.recipients,self.senders) else 'normal'))
+        ready=self.lab_fixtures or bool(self.private_identity)
         if not locked and self.mode.get()=='PERSONAL':self.recipients.configure(state='disabled')
-        for b in self.exchange_buttons:b.configure(state='disabled' if self.busy else 'normal')
+        if not ready:
+            for c in (self.recipients,self.senders,self.confirmbox):c.configure(state='disabled')
+        if not self.lab_fixtures and not self.private_identity:self.key_clear.configure(state='disabled')
+        for b in self.exchange_buttons+self.recovery_buttons:b.configure(state='disabled' if self.busy else 'normal')
         for b in (self.rec_create,self.rec_interrupt,self.rec_inspect):b.configure(state='disabled' if self.busy or not self.legacy_recovery_supported else 'normal')
         self.rec_reconcile.configure(state='normal' if self.legacy_recovery_supported and not self.busy and self.recovery and self.recovery.get('state')=='published_pending_verification' else 'disabled')
-        self.import_files.configure(state='normal' if not locked and self.confirm.get() else 'disabled');self.reopen.configure(state='normal' if not locked else 'disabled');self.create.configure(state='normal' if not locked and self.confirm.get() else 'disabled');self.verify.configure(state='normal' if not self.busy and self.session is not None else 'disabled');self.restore.configure(state='normal' if not self.busy and self.verified and self.session and not self.session.get('restored') else 'disabled');self.reset.configure(state='normal' if not self.busy and self.session else 'disabled')
-        self.mode_help.set({'PERSONAL':'Password-based archive.','QUANTUM':'Hybrid ML-KEM-768 + X25519 recipient credentials.','FORTRESS':'Both the archive password and recipient private key are required.'}[self.mode.get()])
+        self.import_files.configure(state='normal' if ready and not locked and self.confirm.get() else 'disabled');self.reopen.configure(state='normal' if ready and not locked else 'disabled');self.create.configure(state='normal' if self.lab_fixtures and not locked and self.confirm.get() else 'disabled');self.verify.configure(state='normal' if not self.busy and self.session is not None else 'disabled');self.restore.configure(state='normal' if not self.busy and self.verified and self.session and not self.session.get('restored') else 'disabled');self.reset.configure(state='normal' if not self.busy and self.session else 'disabled')
+        self.mode_help.set({'PERSONAL':'Password protection • choose a unique, randomly generated passphrase.','QUANTUM':'Recipient protection • hybrid ML-KEM-768 + X25519.','FORTRESS':'Dual protection • archive password and recipient private key required.'}[self.mode.get()])
         self.activity.set('Operation running' if self.busy else 'Ready  /  no operation running')
-        stage=('Working…' if self.busy else '04  Restoration complete' if self.session and self.session.get('restored') else '04  Ready to restore' if self.verified and self.session else '03  Verification required' if self.session else '02  Create or open archive' if self.confirm.get() else '01  Configure and confirm fingerprints')
+        stage=('Working…' if self.busy else '04  Restoration complete' if self.session and self.session.get('restored') else '04  Ready to restore' if self.verified and self.session else '03  Verification required' if self.session else '02  Create or open archive' if ready and self.confirm.get() else '01  Create or unlock your identity' if not ready else '01  Configure and confirm fingerprints')
         self.step_text.set('CURRENT STEP  /  '+stage)
     def args(self):
+        if not self.lab_fixtures and not self.private_identity:raise ValueError('Create or unlock your own identity first')
         m=self.mode.get();s=self.sender.get();a=['-mode',m,'-sender',s,'-sender-pin',self.identities[s],'-compress='+str(self.compress.get()).lower(),'-pad='+str(self.pad.get()).lower()]
         if m!='PERSONAL':r=self.recipient.get();a+=['-recipient',r,'-recipient-pin',self.identities[r]]
         if self.private_identity:a+=['-private-lab']
         return a
     def create_archive(self):
-        if not self.confirm.get():return
+        if not self.lab_fixtures or not self.confirm.get():return
         parent=filedialog.askdirectory(title='Choose a trusted parent for generated public test files')
         if parent:self.start('create',parent)
     def create_from_files(self):
-        if self.busy or self.session or not self.confirm.get():return
-        if not messagebox.askyesno('Public test files only','Select only non-confidential files that may be shared publicly. Private credentials do not authorise confidential use. Continue?' if self.private_identity else 'The password and private keys in this build are publicly known. Anyone can decrypt these archives. Select only non-confidential files that may be shared publicly. Continue?'):return
-        selected=filedialog.askopenfilenames(title='Select public files (NX2 laboratory quotas apply)')
+        if self.busy or self.session or not self.confirm.get() or (not self.lab_fixtures and not self.private_identity):return
+        if self.lab_fixtures and not self.private_identity and not messagebox.askyesno('Test credentials','Public test credentials provide no confidentiality. Use only non-confidential files. Continue?'):return
+        selected=filedialog.askopenfilenames(title='Select files for your archive')
         if not selected:return
         parent=filedialog.askdirectory(title='Choose a trusted output parent')
         if parent:self.start('create',parent,selected)
     def open_session(self):
-        if self.busy or self.session:return
-        directory=filedialog.askdirectory(title='Choose an existing VAULT-FINALIS-LAB workspace')
+        if self.busy or self.session or (not self.lab_fixtures and not self.private_identity):return
+        directory=filedialog.askdirectory(title='Choose an existing VAULT archive workspace')
         if not directory:return
         try:
             r=self.call('describe',['-workspace',str(Path(directory).resolve())]);t=r['ticket']
             if t.get('private_lab'):
                 if not self.private_identity or self.private_identity['sender_pin']!=t['sender_pin'] or (t['mode']!='PERSONAL' and self.private_identity['recipient_pin']!=t['recipient_pin']):raise ValueError('Unlock the matching private identity first; session metadata cannot establish trust')
-            elif self.private_identity:raise ValueError('Switch to public fixtures before opening a public session')
+            elif not self.lab_fixtures or self.private_identity:raise ValueError('This workspace uses test credentials and cannot be opened in your personal workspace')
             if not messagebox.askyesno('Confirm identities and archive fingerprint', 'This local session record is not a trusted signature or freshness proof. Confirm these fingerprints before verifying:\n\nSender: '+t['sender_pin']+'\nRecipient: '+t['recipient_pin']+'\nArchive SHA-256: '+t['digest']):return
-            self.mode.set(t['mode']);self.sender.set(t['sender']);self.recipient.set(t['recipient'] or 'recipient-alpha');self.compress.set(t['compress']);self.pad.set(t['pad']);self.confirm.set(True)
+            self.mode.set(t['mode']);self.sender.set(t['sender']);self.recipient.set(t['recipient'] or ('private-recipient' if self.private_identity else 'recipient-alpha'));self.compress.set(t['compress']);self.pad.set(t['pad']);self.confirm.set(True)
             self.session={'workspace':r['workspace'],'digest':t['digest'],'args':self.args()+(['-public-import'] if t.get('public_import') else [])};self.location.set('Archive: '+r['workspace']+' / '+r['archive_file']+'\nSHA-256: '+t['digest']);self.state.set('Session opened. Verify archive before restoration.');self.refresh()
         except Exception as e:self.state.set('Open refused: '+str(e))
     def recovery_choose(self,op):
@@ -396,7 +469,7 @@ class FinalisApp:
             except Exception as e:self.events.put((op,None,args,str(e)))
         threading.Thread(target=worker,daemon=True).start()
     def start(self,op,parent=None,selected=()):
-        if self.busy:return
+        if self.busy or (not self.lab_fixtures and (not self.private_identity or (op=='create' and not selected))):return
         if op=='create':
             if self.session or not self.confirm.get() or not parent:return
             args=self.args()+(['-public-import'] if selected else [])+['-workspace',str(Path(parent).resolve())]
@@ -428,7 +501,7 @@ class FinalisApp:
             elif op=='exchange-recover-create':
                 for e in r.get('entries',[]):self.exchange_tree.insert('','end',text=e['path'],values=(e['kind'],f"{e['bytes']:,}",e.get('sha256','')))
                 self.exchange_state.set('Verified and published archive: '+str(Path(r['workspace'])/r['archive_file']))
-            elif op=='exchange-create':self.exchange_state.set('Created public-data archive: '+str(Path(r['workspace'])/r['archive_file']))
+            elif op=='exchange-create':self.exchange_state.set('Created archive: '+str(Path(r['workspace'])/r['archive_file']))
             else:
                 for e in r.get('entries',[]):self.exchange_tree.insert('','end',text=e['path'],values=(e['kind'],f"{e['bytes']:,}",e.get('sha256','')))
                 self.exchange_state.set(('Reconciled; existing files preserved: '+r['restored'] if op=='exchange-reconcile' else 'Restored: '+r['restored'] if op=='exchange-restore' else 'Fully verified, no output files published')+'\nSHA-256: '+r['archive_sha256'])
@@ -460,14 +533,14 @@ class FinalisApp:
         if self.busy:return
         self.session=None;self.verified=False;self.confirm.set(False);self.tree.delete(*self.tree.get_children());self.location.set('No archive created.');self.state.set('New session. Previous archive and files preserved.');self.refresh()
     def close(self):
-        if self.busy:messagebox.showinfo('Operation running','The current bounded laboratory operation must finish before closing.');return
+        if self.busy:messagebox.showinfo('Operation running','The current operation must finish before closing.');return
         self.root.after_cancel(self.poll_id)
         self.root.destroy()
 if __name__=='__main__':
     if os.name=='nt':
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VTMLabs.EvaGalaxyVault.Experimental.1')
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VTMLabs.EvaGalaxyVault.2')
         except (AttributeError,OSError):
             pass
     binary=Path(__file__).with_name('finalis-lab'+('.exe' if os.name=='nt' else ''));root=tk.Tk();FinalisApp(root,binary);root.mainloop()

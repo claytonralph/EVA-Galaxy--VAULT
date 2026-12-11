@@ -93,9 +93,9 @@ const (
 // NX2 laboratory profile constants (specification/NEXUS-II-MONOLITH-CONTENT.md §4).
 const (
 	NX2LabFormatVersion = 0xE5
-	NX2ChunkBytes       = 1 << 16 // plaintext bytes per chunk
-	NX2MinChunkCount    = 2       // >= 1 metadata chunk and >= 1 data chunk
-	NX2LabMaxChunkCount = 1 << 21 // 128 GiB laboratory ceiling (u32 field allows 2^32-1)
+	NX2ChunkBytes       = 1 << 16  // plaintext bytes per chunk
+	NX2MinChunkCount    = 2        // >= 1 metadata chunk and >= 1 data chunk
+	NX2LabMaxChunkCount = 33 << 16 // 132 GiB record payload ceiling; allows 128 GiB logical input with framing and padding
 )
 
 func (p ContentProfile) format() (byte, bool) {
@@ -169,7 +169,7 @@ type Header struct {
 	Mode             Mode
 	PasswordPolicy   byte // PasswordPolicyID for PERSONAL/FORTRESS, 0 for QUANTUM
 	ArchiveID        [ArchiveIDBytes]byte
-	Revision         uint32 // >= 1; increments on every seal (L4)
+	Revision         uint32                    // >= 1; increments on every seal (L4)
 	PreviousManifest [ManifestDigestBytes]byte // all zero iff Revision == 1
 	ChunkBytes       uint32
 	ChunkCount       uint32

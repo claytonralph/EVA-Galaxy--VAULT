@@ -1,0 +1,11 @@
+=== RUN   TestUnsafeNames
+--- PASS: TestUnsafeNames (0.00s)
+=== RUN   TestExtractRejectsCaseCollisionAndTraversal
+--- PASS: TestExtractRejectsCaseCollisionAndTraversal (0.00s)
+=== RUN   TestVerifyRejectsTamperAndExtra
+--- PASS: TestVerifyRejectsTamperAndExtra (0.00s)
+=== RUN   TestFullPayload
+    package_test.go:88: full Windows payload extracted and hash-verified; exact qualified engine preserved
+--- PASS: TestFullPayload (1.17s)
+PASS
+ok  	vault-winsetup	1.178s

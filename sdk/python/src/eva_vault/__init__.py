@@ -1,16 +1,20 @@
-"""Experimental VAULT SDK. Approved for public, non-confidential evaluation only."""
+"""VAULT 2.0 SDK for the hash-verified native engine."""
 import hashlib
+import os
+import stat
+import tempfile
+from contextlib import contextmanager
 import json
 import platform
 import subprocess
 from pathlib import Path
 
-__version__ = "0.1.0rc1"
+__version__ = "2.0.0"
 _HASHES = {
-    ("Windows", "amd64"): "b2c55ccce4d6e90ecfc64937f5f4af0846da1d4bfae9fc6e6fefe6e8bfcb0c93",
-    ("Linux", "amd64"): "f9c21fee0c3380135fffddd61288a25fb43ff59e0d179527685464ebe3885833",
-    ("Darwin", "amd64"): "fa1afcb4fd8b0d7127f9b1c3d95c9c3f9483e4d61820ba6faddd0c03841ce8df",
-    ("Darwin", "arm64"): "9d340748ca239954d7d7747e8d5c3675acda228ab56b30ac41ce866587a41eb9",
+    ("Windows", "amd64"): "c9cd26167743f96ca49358b279ab7aba2f25411721ede21d77e4d1c8d01c3aab",
+    ("Linux", "amd64"): "d12a16d2bac60ecce54506391ecabfabc0f5b9d8e47a90b200bb11945ac033a0",
+    ("Darwin", "amd64"): "73d9a0187c75afe3893f129da2d604953396f50c28e90d4f7ba348340723e8df",
+    ("Darwin", "arm64"): "5f3ae2638e9c8dc0137b9baee681fd7ffef3b9d869852e0f0019e2ed7eb1a824",
 }
 
 class VaultError(RuntimeError):
@@ -22,23 +26,55 @@ def _pin(value):
 
 
 class Client:
-    """Invoke a verified release executable from a stable, trusted local directory."""
-    def __init__(self, binary, *, acknowledge_experimental=False):
-        if acknowledge_experimental is not True:
-            raise VaultError("Experimental public-data-only acknowledgement required")
+    """Use a trusted installation and a private executable temporary directory."""
+    def __init__(self, binary, *, acknowledge_experimental=None):
+        if acknowledge_experimental is not None and acknowledge_experimental is not True:
+            raise VaultError("Engine use declined or invalid options")
         self._binary = Path(binary).resolve(strict=True)
         self._verify()
 
-    def _verify(self):
+    def _copy_verified(self, destination=None):
         machine = platform.machine().lower()
         machine = {"x86_64": "amd64", "aarch64": "arm64"}.get(machine, machine)
         expected = _HASHES.get((platform.system(), machine))
-        if not expected or not self._binary.is_file():
-            raise VaultError("Unsupported platform or unavailable engine")
-        with self._binary.open("rb") as stream:
-            actual = hashlib.file_digest(stream, "sha256").hexdigest()
-        if actual != expected:
-            raise VaultError("Engine integrity verification failed")
+        if not expected:
+            raise VaultError("Unsupported platform")
+        try:
+            with self._binary.open("rb") as stream:
+                st = os.fstat(stream.fileno())
+                if not stat.S_ISREG(st.st_mode) or not 0 < st.st_size <= 64 << 20:
+                    raise VaultError("Unsupported engine file")
+                digest = hashlib.sha256()
+                total = 0
+                while True:
+                    block = stream.read(1 << 20)
+                    if not block:
+                        break
+                    total += len(block)
+                    if total > 64 << 20:
+                        raise VaultError("Engine size limit exceeded")
+                    digest.update(block)
+                    if destination is not None:
+                        destination.write(block)
+                if total != st.st_size or digest.hexdigest() != expected:
+                    raise VaultError("Engine integrity verification failed")
+        except OSError:
+            raise VaultError("Engine unavailable") from None
+
+    def _verify(self):
+        self._copy_verified()
+
+    @contextmanager
+    def _stage(self):
+        # The original path is never executed after verification. A private
+        # stage mitigates installation-path replacement, not same-account compromise.
+        with tempfile.TemporaryDirectory(prefix="eva-vault-engine-") as root:
+            engine = Path(root) / ("vault-engine.exe" if os.name == "nt" else "vault-engine")
+            with engine.open("xb") as destination:
+                self._copy_verified(destination)
+            if os.name != "nt":
+                engine.chmod(0o500)
+            yield engine
 
     def run(self, operation, *, identity_file="", unlock="", password="", contact_file="",
             archive_file="", files=(), mode="", sender_pin="", recipient_pin="",
@@ -51,8 +87,7 @@ class Client:
         exchange = operation in {"exchange-create", "exchange-verify", "exchange-restore"}
         if not exchange and operation not in {"identity-create", "identity-open", "contact-export", "contact-inspect"}:
             raise VaultError("Unsupported operation")
-        self._verify()
-        args = [str(self._binary), "-op", operation, "-private-lab", "-private-stdin"]
+        args = ["-op", operation, "-private-lab", "-private-stdin"]
         needs_identity = operation in {"identity-create", "identity-open", "contact-export", "exchange-create"} or (exchange and mode != "PERSONAL")
         if needs_identity and (not identity_file or not unlock):
             raise VaultError("User identity and unlock required")
@@ -87,8 +122,9 @@ class Client:
                        contact_file=path(contact_file), archive_file=path(archive_file),
                        files=[path(p) for p in files])
         try:
-            result = subprocess.run(args, input=json.dumps(request).encode(), stdout=subprocess.PIPE,
-                                    stderr=subprocess.DEVNULL, check=False)
+            with self._stage() as engine:
+                result = subprocess.run([str(engine), *args], input=json.dumps(request).encode(), stdout=subprocess.PIPE,
+                                        stderr=subprocess.DEVNULL, check=False)
             if result.returncode:
                 raise VaultError("VAULT operation failed; preserve any recovery workspace")
             report = json.loads(result.stdout)

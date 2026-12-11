@@ -87,7 +87,7 @@ These are out of scope:
 ### 5.2 What N reveals about content
 
 - **Without padding:** N − M gives D to 64 KiB precision. M is not public, but it is small (1 for catalogues under 64 KiB). In practice N reveals the encoded total size to about 64 KiB.
-- **With Padmé:** within an octave [2^E, 2^(E+1)) chunks, N takes at most 2^(⌊log2 E⌋+1) values. Padmé leaks O(log log N) bits beyond the octave, with overhead at most about 11.1%. Worked examples:
+- **With Padmé:** within an octave [2^E, 2^(E+1)) chunks, N takes at most 2^(⌊log2 E⌋+1) values. Padmé leaks O(log log N) bits beyond the octave, with discrete padding overhead at most 15/129 (approximately 11.63%). Worked examples:
 
 | Size range | E | Distinct padded values per octave | Granularity |
 |---|---|---|---|

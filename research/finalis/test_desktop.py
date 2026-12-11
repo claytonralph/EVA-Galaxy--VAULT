@@ -4,7 +4,7 @@ from unittest.mock import patch
 spec=importlib.util.spec_from_file_location('finalis_desktop',pathlib.Path(__file__).with_name('desktop.py'));mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
 class Desktop(unittest.TestCase):
     def test_create_reopen_browse_restore(self):
-        root=tk.Tk();root.withdraw();app=mod.FinalisApp(root,os.environ['FINALIS_BIN'])
+        root=tk.Tk();root.withdraw();app=mod.FinalisApp(root,os.environ['FINALIS_BIN'],lab_fixtures=True)
         def wait():
             end=time.monotonic()+30
             while app.busy and time.monotonic()<end:root.update();time.sleep(.02)
@@ -29,7 +29,7 @@ class Desktop(unittest.TestCase):
                     wait();self.assertIsNotNone(app.recovery,app.recovery_state.get());self.assertEqual(app.recovery['state'],'reconciled');self.assertEqual(app.recovery['charge'],0)
         finally:app.close()
     def test_real_file_picker(self):
-        root=tk.Tk();root.withdraw();app=mod.FinalisApp(root,os.environ['FINALIS_BIN'])
+        root=tk.Tk();root.withdraw();app=mod.FinalisApp(root,os.environ['FINALIS_BIN'],lab_fixtures=True)
         def wait():
             end=time.monotonic()+30
             while app.busy and time.monotonic()<end:root.update();time.sleep(.02)

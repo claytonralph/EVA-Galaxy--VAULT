@@ -4,18 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eva-vault"
-version = "0.1.0rc1"
-description = "Experimental EVA-GALAXY VAULT encrypted archive engine adapter"
+version = "2.0.0"
+description = "EVA-GALAXY VAULT encrypted archive engine adapter"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 authors = [{name = "Dr. Ralph Clayton"}]
-keywords = ["cryptography", "archives", "post-quantum", "experimental"]
+keywords = ["cryptography", "archives", "post-quantum"]
 
 [project.urls]
 Homepage = "https://vtmlabs.top/"
 Repository = "https://github.com/claytonralph/EVA-Galaxy--VAULT"
-Releases = "https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/tag/v1.0.0-experimental"
+Releases = "https://github.com/claytonralph/EVA-Galaxy--VAULT/releases/tag/v2.0.0"
 
 [tool.setuptools.packages.find]
 where = ["src"]

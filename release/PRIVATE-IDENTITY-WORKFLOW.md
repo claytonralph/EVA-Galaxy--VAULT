@@ -1,0 +1,5 @@
+# User-owned identity workflow (candidate)
+
+The normal desktop launcher starts with no selected identity. Create or unlock your own encrypted `.egvi` identity to create or reopen local archives. PERSONAL and FORTRESS require a separate user-defined archive password; QUANTUM requires the appropriate recipient private key. Public contacts contain public keys, not secret keys. Confirm fingerprints independently. The normal launcher does not select or expose public fixture credentials; historical regression tests retain a test-only constructor option. The Recovery tab uses the existing NX2 recovery operations.
+
+The original RC4 cryptographic executables are unchanged. Nine Linux GUI tests passed with the bundled Python runtime, including the private-default round-trip test in all three modes. Windows and macOS native GUI confirmation remains outstanding. Experimental evaluation restrictions and independent security approval remain in force. This change does not certify confidential or production use.
